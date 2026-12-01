@@ -158,13 +158,17 @@ Perubahan masuk lewat pull request ke `main` dengan CI hijau.
 
 ## Status dan peta jalan
 
-Dalam pengembangan aktif (per 18 Nov 2026).
+Dalam pengembangan aktif (per 1 Des 2026, diperiksa terhadap kode `main` pada commit `9fae120` dan cabang ini).
 
 | Status | Isi |
 | --- | --- |
 | Berjalan | Rilis Android publik lewat GitHub Releases dengan pembaruan di dalam aplikasi; semua layar pada tabel fitur di atas. |
-| Belum terdokumentasi | Uji di perangkat sungguhan (HP ARM32 dengan RAM 2 GB: pembaruan dari versi lama, huruf sistem maksimum, laporan galat). CI dan uji widget tidak menggantikannya. |
+| Versi | Rilis terbit terakhir `0.3.1+6` (tag `v0.3.1+6`, commit `4cc6834`). Kode sudah memuat perbaikan terima-undangan untuk email yang sudah punya akun (#38, commit `9fae120`), yang belum ada di APK `0.3.1+6`; `pubspec.yaml` dinaikkan ke `0.3.2+7` untuk APK berikutnya. Rilis `0.3.2+7` belum dibuat: butuh `tool/rilis.ps1` dengan kunci penandatangan dari pemilik. |
+| Belum ada layar | Hapus akun dari dalam aplikasi (kini hanya tautan web di Privasi & ketentuan). Ketua perusahaan (PIC) hanya bisa menonaktifkan anggota; layar mengundang dan membatalkan undangan belum ada. Ubah profil sendiri belum ada (aplikasi hanya membaca `/saya` dan memanggil `/saya/ganti-sandi`). |
+| Belum terdokumentasi | Uji di perangkat sungguhan (HP ARM32 dengan RAM 2 GB: pembaruan dari versi lama, huruf sistem maksimum, laporan galat). Push belum terbukti: `google-services.json` tidak ikut repo. CI dan uji widget tidak menggantikannya. |
 | Belum | Teks hanya Bahasa Indonesia; pindah ke ARB/l10n bila pelanggan berbahasa lain mulai ada. |
+
+Daftar mandiri, tambah alat sendiri, serta permintaan dan pesan ke lab memang tidak ada di aplikasi ini (aplikasi hanya membaca; lihat tabel fitur di atas), jadi bukan "belum dikerjakan".
 
 ## Kontribusi dan kepemilikan
 
