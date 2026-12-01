@@ -271,6 +271,38 @@ class SesiController extends AsyncNotifier<Sesi?> {
     state = AsyncData(_sesiUntuk(akun, s.perusahaanId));
   }
 
+  /// Ubah profil, lalu pasang akun terkini ke sesi supaya nama baru langsung
+  /// tampil di semua layar. Galat dilempar; sesi tidak berubah.
+  Future<void> perbaruiProfil({
+    String? nama,
+    String? telepon,
+    String? jabatan,
+  }) async {
+    final akun = await _layanan.perbaruiProfil(
+      nama: nama,
+      telepon: telepon,
+      jabatan: jabatan,
+    );
+    final s = state.value;
+    if (s != null) state = AsyncData(_sesiUntuk(akun, s.perusahaanId));
+  }
+
+  /// Hapus akun, lalu buang sesi dan data di HP ini. Server sudah mencabut
+  /// semua token dan perangkat push, jadi tidak ada `keluar` atau cabut push
+  /// (keduanya akan 401). Galat dilempar dan sesi lokal TIDAK dibuang. Layar
+  /// pemanggil tetap berdiri di atas gerbang untuk menampilkan hasilnya.
+  Future<HasilHapusAkun> hapusAkun({
+    required String sandi,
+    required bool konfirmasi,
+  }) async {
+    final hasil = await _layanan.hapusAkun(
+      sandi: sandi,
+      konfirmasi: konfirmasi,
+    );
+    await _bersihkanLokal(hapusData: true);
+    return hasil;
+  }
+
   Future<void> keluar() async {
     // Klien harus memegang token yang tersimpan supaya `POST /auth/keluar`
     // benar-benar mencabutnya di server, juga bila pemulihan sesi (build) belum

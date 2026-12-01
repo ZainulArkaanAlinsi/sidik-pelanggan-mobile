@@ -61,8 +61,8 @@ class Anggota {
   }
 }
 
-/// Undangan yang belum ditukar. Hanya dibaca; layar ini tidak membuat atau
-/// membatalkan undangan.
+/// Undangan yang belum ditukar: baris `undangan_menunggu` di `GET /anggota` dan
+/// jawaban `POST /anggota/undangan`.
 class UndanganMenunggu {
   const UndanganMenunggu({
     required this.id,

@@ -71,6 +71,34 @@ class Keanggotaan {
   );
 }
 
+/// Jawaban `DELETE /saya`. Kalimat dan kedua daftar milik server; aplikasi
+/// tidak menyusun sendiri apa yang dihapus dan apa yang tetap tersimpan
+/// (rekaman lab terakreditasi bertahan melewati masa satu akun, BR-07).
+class HasilHapusAkun {
+  const HasilHapusAkun({
+    required this.pesan,
+    required this.dihapus,
+    required this.tetapTersimpan,
+  });
+
+  final String pesan;
+  final List<String> dihapus;
+  final List<String> tetapTersimpan;
+
+  factory HasilHapusAkun.dariJson(Map<String, dynamic> j) {
+    final data = (j['data'] as Map?) ?? const {};
+    List<String> daftar(Object? v) => [
+      if (v is List)
+        for (final e in v) '$e',
+    ];
+    return HasilHapusAkun(
+      pesan: '${j['message'] ?? ''}',
+      dihapus: daftar(data['dihapus']),
+      tetapTersimpan: daftar(data['tetap_tersimpan']),
+    );
+  }
+}
+
 /// Pengajuan akun lama (sebelum pendaftaran mandiri dicabut 18 Sep 2026).
 /// Masih dibaca karena baris lamanya bisa ada.
 class PengajuanAkun {
