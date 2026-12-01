@@ -210,6 +210,29 @@ void main() {
       },
     );
 
+    test(
+      'simpan serentak berulang untuk sertifikat yang sama: tak satu pun gagal',
+      () async {
+        // Di Windows, beberapa `rename` serentak ke tujuan yang sama kadang
+        // ditolak "Access is denied" (errno 5). Satu putaran jarang memicunya,
+        // jadi diulang dalam satu proses supaya penjaga ini tidak bergantung
+        // pada nasib.
+        final p = buat();
+        const ukuran = [2048, 4096, 6144, 8192];
+        for (var putaran = 0; putaran < 25; putaran++) {
+          final f = await Future.wait([
+            for (var i = 0; i < ukuran.length; i++)
+              p.simpan(11, Uint8List.fromList(List.filled(ukuran[i], i + 1))),
+          ]);
+          final isi = f.first.readAsBytesSync();
+          expect(ukuran, contains(isi.length), reason: 'putaran $putaran');
+          expect(isi.toSet().length, 1, reason: 'campuran, putaran $putaran');
+          final nama = f.first.parent.listSync().map((e) => e.path).toList();
+          expect(nama.length, 1, reason: 'sisa: $nama (putaran $putaran)');
+        }
+      },
+    );
+
     test('gagal menulis: berkas sementara tidak tertinggal', () async {
       // `sertifikat-11.pdf` sudah ada sebagai FOLDER: rename ke sana gagal.
       Directory(
