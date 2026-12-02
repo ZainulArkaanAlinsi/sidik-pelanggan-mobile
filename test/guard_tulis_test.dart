@@ -22,12 +22,17 @@ const _izinTulis = <String>{
   // Dasar tertulis: keputusan pemilik 20 Okt 2026 (docs/permintaan-user-7.md
   // §53 di repo API): "Yang tetap: ganti sandi, PATCH/DELETE /saya,
   // PUT /preferensi-notifikasi, kelola anggota PIC, perangkat push, tanda baca
-  // notifikasi, auth." Hanya tiga di bawah yang ada layarnya; sisanya
-  // (PATCH/DELETE /saya, undang/batalkan undangan) belum dibangun dan TIDAK
-  // masuk daftar sampai dibangun.
+  // notifikasi, auth."
   'POST /saya/ganti-sandi',
   'PUT /preferensi-notifikasi',
   'POST /anggota/{x}/nonaktifkan', // PIC utama saja; server yang menegakkan
+  // Dibangun 2 Des 2026 (layanan + layar di lib/screens/akun/). Layarnya belum
+  // terpasang ke navigasi sampai tangkapan PNG disetujui pemilik; daftar ini
+  // hanya mengizinkan pemanggilnya ada di kode.
+  'PATCH /saya', // ubah nama, telepon, jabatan; email tidak bisa
+  'DELETE /saya', // hapus akun sendiri: sandi + konfirmasi, server menegakkan
+  'POST /anggota/undangan', // PIC utama saja; server yang menegakkan
+  'DELETE /anggota/undangan/{x}', // batalkan undangan; PIC utama saja
 };
 
 /// Only file allowed to talk HTTP to OUR API.

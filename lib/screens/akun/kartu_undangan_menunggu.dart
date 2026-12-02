@@ -8,7 +8,7 @@ import '../../core/tema/warna_sidik.dart';
 import '../../models/anggota.dart';
 import '../../providers/data_provider.dart';
 import '../../providers/sesi_provider.dart';
-import '../../widgets/kartu_sidik.dart';
+import '../../widgets/panel_sidik.dart';
 import '../../widgets/tombol_sidik.dart';
 
 /// Satu undangan yang belum ditukar, dengan tombol "Batalkan undangan"
@@ -75,38 +75,43 @@ class _KartuUndanganMenungguState extends ConsumerState<KartuUndanganMenunggu> {
   Widget build(BuildContext context) {
     final u = widget.undangan;
     final t = context.teks;
-    return KartuSidik(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.mail_outline),
-              const SizedBox(width: Spasi.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(u.email, style: t.titleSmall),
-                    Text(
-                      '${u.labelPeran} · berlaku sampai '
-                      '${Format.tanggal(u.kedaluwarsa)}',
-                      style: t.bodySmall,
-                    ),
-                  ],
+    // Satu butir = satu panel isi bebas; tiap fakta di barisnya sendiri
+    // (gerbang desain: bukan KartuSidik, bukan "A · B").
+    return PanelSidik(
+      padding: PanelSidik.paddingIsi,
+      anak: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.mail_outline),
+                const SizedBox(width: Spasi.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(u.email, style: t.titleSmall),
+                      Text(u.labelPeran, style: t.bodySmall),
+                      Text(
+                        'Berlaku sampai ${Format.tanggal(u.kedaluwarsa)}',
+                        style: t.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Spasi.md),
-          TombolSidik(
-            label: 'Batalkan undangan',
-            ragam: RagamTombol.sekunder,
-            sibuk: _sibuk,
-            onPressed: _batalkan,
-          ),
-        ],
-      ),
+              ],
+            ),
+            const SizedBox(height: Spasi.md),
+            TombolSidik(
+              label: 'Batalkan undangan',
+              ragam: RagamTombol.sekunder,
+              sibuk: _sibuk,
+              onPressed: _batalkan,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

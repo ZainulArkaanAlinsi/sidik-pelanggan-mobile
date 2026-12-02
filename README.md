@@ -53,7 +53,7 @@ Sistem pendukung laboratorium terakreditasi KAN LK-285-IDN.
 | Notifikasi | Kotak masuk di aplikasi; push bersifat opsional. |
 | Akun | Ganti sandi, preferensi notifikasi, anggota, pilihan perusahaan, hubungi PT SIDIK. |
 
-Aplikasi hanya menampilkan data bisnis. Operasi tulis dibatasi daftar izin yang dijaga test (`test/guard_tulis_test.dart`): masuk dan pemulihan sandi, ganti sandi, preferensi dan tanda baca notifikasi, token perangkat push, dan penonaktifan anggota oleh PIC utama.
+Aplikasi hanya menampilkan data bisnis. Operasi tulis dibatasi daftar izin yang dijaga test (`test/guard_tulis_test.dart`): masuk dan pemulihan sandi, ganti sandi, preferensi dan tanda baca notifikasi, token perangkat push, dan penonaktifan anggota oleh PIC utama. Daftar itu juga memuat ubah profil, hapus akun, serta undang dan batalkan undangan, tetapi layarnya belum terpasang (lihat Status).
 
 ## Cara kerja
 
@@ -158,13 +158,13 @@ Perubahan masuk lewat pull request ke `main` dengan CI hijau.
 
 ## Status dan peta jalan
 
-Dalam pengembangan aktif (per 1 Des 2026, diperiksa terhadap kode `main` pada commit `9fae120` dan cabang ini).
+Dalam pengembangan aktif (per 2 Des 2026, diperiksa terhadap kode `main` pada commit `87aa77a` dan cabang ini).
 
 | Status | Isi |
 | --- | --- |
 | Berjalan | Rilis Android publik lewat GitHub Releases dengan pembaruan di dalam aplikasi; semua layar pada tabel fitur di atas. |
 | Versi | Rilis terbit terakhir `0.3.1+6` (tag `v0.3.1+6`, commit `4cc6834`). Kode sudah memuat perbaikan terima-undangan untuk email yang sudah punya akun (#38, commit `9fae120`), yang belum ada di APK `0.3.1+6`; `pubspec.yaml` dinaikkan ke `0.3.2+7` untuk APK berikutnya. Rilis `0.3.2+7` belum dibuat: butuh `tool/rilis.ps1` dengan kunci penandatangan dari pemilik. |
-| Belum ada layar | Hapus akun dari dalam aplikasi (kini hanya tautan web di Privasi & ketentuan). Ketua perusahaan (PIC) hanya bisa menonaktifkan anggota; layar mengundang dan membatalkan undangan belum ada. Ubah profil sendiri belum ada (aplikasi hanya membaca `/saya` dan memanggil `/saya/ganti-sandi`). |
+| Belum terpasang | Layar ubah profil, hapus akun, undang anggota, dan batalkan undangan sudah ada di kode (`lib/screens/akun/`) beserta test, tetapi belum terpasang ke navigasi sampai tangkapan layarnya disetujui pemilik. Sementara itu hapus akun hanya lewat tautan web di Privasi & ketentuan, dan PIC hanya bisa menonaktifkan anggota. |
 | Belum terdokumentasi | Uji di perangkat sungguhan (HP ARM32 dengan RAM 2 GB: pembaruan dari versi lama, huruf sistem maksimum, laporan galat). Push belum terbukti: `google-services.json` tidak ikut repo. CI dan uji widget tidak menggantikannya. |
 | Belum | Teks hanya Bahasa Indonesia; pindah ke ARB/l10n bila pelanggan berbahasa lain mulai ada. |
 

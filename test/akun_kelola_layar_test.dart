@@ -689,10 +689,8 @@ void main() {
       await pasang(tester, _Palsu());
 
       expect(find.text('rina@contoh.test'), findsOneWidget);
-      expect(
-        find.textContaining('Staf · berlaku sampai 9 Des 2026'),
-        findsOneWidget,
-      );
+      expect(find.text('Staf'), findsOneWidget);
+      expect(find.text('Berlaku sampai 9 Des 2026'), findsOneWidget);
       expect(_tombol(tester, 'Batalkan undangan').onPressed, isNotNull);
     });
 
