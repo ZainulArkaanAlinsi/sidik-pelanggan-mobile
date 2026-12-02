@@ -21,15 +21,21 @@ Bagian 3 dan 4 adalah yang BELUM ada di server; isinya usulan, bukan kontrak.
 Semua 404 (data perusahaan lain atau tidak ada) ditampilkan sebagai satu kalimat
 umum; tidak ada layar yang mengatakan "akses ditolak".
 
-## 2. Rute ada dan diizinkan keputusan §53, tapi belum ada layarnya
+## 2. Rute ada dan diizinkan keputusan §53; layar sudah ada, belum terpasang
 
-Tidak diminta pada tugas ini, jadi tidak dibangun dan TIDAK masuk allow-list
-`test/guard_tulis_test.dart`. Masukkan ke allow-list bersamaan dengan layarnya.
+Diperbarui 2 Des 2026: layanan, layar, dan test sudah dibangun (cabang
+`feat/akun-kelola-2des`) dan keempat rute sudah masuk allow-list
+`test/guard_tulis_test.dart`. Layarnya belum dipasang ke navigasi sampai
+tangkapan layarnya disetujui pemilik.
 
 - `PATCH /saya` (ubah nama, telepon, jabatan) dan `DELETE /saya` (hapus akun).
   Hapus akun saat ini lewat tautan `dokumen.hapus_akun_url` di Bantuan.
 - `POST /anggota/undangan` dan `DELETE /anggota/undangan/{id}` (PIC utama
   mengundang / membatalkan). Layar Anggota sudah menampilkan undangan yang menunggu.
+- Terbuka untuk API: kontrak `DELETE /saya` meminta kalimat `tetap_tersimpan`
+  ditampilkan sebelum tombol hapus ditekan, tetapi kalimat itu hanya ada di
+  balasan `DELETE` itu sendiri. Perlu endpoint baca-saja, atau keputusan bahwa
+  kalimat tetap di aplikasi boleh dipakai sebelum menekan.
 
 ## 3. Penanda "akun sudah ada" pada terima-undangan (SUDAH ADA di server, 24 Nov 2026)
 

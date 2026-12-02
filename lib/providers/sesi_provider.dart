@@ -138,7 +138,9 @@ class SesiController extends AsyncNotifier<Sesi?> {
     _api.saatTokenDitolak = () {
       if (state.value != null) {
         ref.read(sesiBerakhirProvider.notifier).atur(true);
-        _bersihkanLokal();
+        // Dipanggil dari jalur respons 401 tanpa yang menunggu: galat I/O
+        // lokal di sini tidak boleh jadi galat async yang tak tertangkap.
+        unawaited(_bersihkanLokal().catchError((_) {}));
       }
     };
 
@@ -271,6 +273,45 @@ class SesiController extends AsyncNotifier<Sesi?> {
     state = AsyncData(_sesiUntuk(akun, s.perusahaanId));
   }
 
+  /// Ubah profil, lalu pasang akun terkini ke sesi supaya nama baru langsung
+  /// tampil di semua layar. Galat dilempar; sesi tidak berubah.
+  Future<void> perbaruiProfil({
+    String? nama,
+    String? telepon,
+    String? jabatan,
+  }) async {
+    final akun = await _layanan.perbaruiProfil(
+      nama: nama,
+      telepon: telepon,
+      jabatan: jabatan,
+    );
+    final s = state.value;
+    if (s != null) state = AsyncData(_sesiUntuk(akun, s.perusahaanId));
+  }
+
+  /// Hapus akun, lalu buang sesi dan data di HP ini. Server sudah mencabut
+  /// semua token dan perangkat push, jadi tidak ada `keluar` atau cabut push
+  /// (keduanya akan 401). Galat server dilempar dan sesi lokal TIDAK dibuang.
+  /// Layar pemanggil tetap berdiri di atas gerbang untuk menampilkan hasilnya.
+  Future<HasilHapusAkun> hapusAkun({
+    required String sandi,
+    required bool konfirmasi,
+  }) async {
+    final hasil = await _layanan.hapusAkun(
+      sandi: sandi,
+      konfirmasi: konfirmasi,
+    );
+    try {
+      await _bersihkanLokal(hapusData: true);
+    } catch (_) {
+      // Akun sudah terhapus: gagal I/O lokal tidak boleh menyembunyikan
+      // hasilnya. Sisa token di penyimpanan ditolak server (401) saat
+      // aplikasi dibuka lagi, lalu dibuang oleh [build].
+    }
+    ref.read(sesiBerakhirProvider.notifier).atur(false);
+    return hasil;
+  }
+
   Future<void> keluar() async {
     // Klien harus memegang token yang tersimpan supaya `POST /auth/keluar`
     // benar-benar mencabutnya di server, juga bila pemulihan sesi (build) belum
@@ -302,19 +343,40 @@ class SesiController extends AsyncNotifier<Sesi?> {
   }
 
   /// [hapusData]: buang juga cache di HP ini (keluar sengaja). Sesi yang berakhir sendiri (401) TIDAK menghapusnya.
+  ///
+  /// Tiap langkah penyimpanan dicoba sendiri-sendiri: token yang gagal dihapus
+  /// tidak boleh membuat PDF sertifikat atau cache akun ini tertinggal di HP
+  /// yang mungkin dipakai orang lain. Galat PERTAMA dilempar ulang setelah
+  /// semua langkah dicoba dan sesi memori dibuang, supaya pemanggil tetap tahu.
   Future<void> _bersihkanLokal({bool hapusData = false}) async {
-    await _penyimpan.hapus();
+    Object? galat;
+    StackTrace? jejak;
+    Future<void> coba(Future<void> Function() langkah) async {
+      try {
+        await langkah();
+      } catch (e, s) {
+        galat ??= e;
+        jejak ??= s;
+      }
+    }
+
+    await coba(_penyimpan.hapus);
+    // PDF sertifikat selalu dibuang, juga saat sesi berakhir sendiri:
+    // berbeda dari cache jawaban, tidak ada manfaat menyimpannya untuk akun
+    // yang belum tentu masuk lagi.
+    await coba(() => ref.read(penyimpanPratinjauProvider).bersihkan());
+    if (hapusData) {
+      await coba(() => ref.read(penyimpanCacheProvider).hapusSemua());
+    }
+
+    // Sesi di memori selalu dibuang, juga bila I/O di atas gagal.
     _api.token = null;
     _api.perusahaanId = null;
     _api.lingkupCache = null;
-    // PDF sertifikat selalu dibuang, juga saat sesi berakhir sendiri: berbeda
-    // dari cache jawaban, tidak ada manfaat menyimpannya untuk akun yang
-    // belum tentu masuk lagi.
-    await ref.read(penyimpanPratinjauProvider).bersihkan();
-    if (hapusData) {
-      await ref.read(penyimpanCacheProvider).hapusSemua();
-    }
     state = const AsyncData(null);
+
+    final pertama = galat;
+    if (pertama != null) Error.throwWithStackTrace(pertama, jejak!);
   }
 }
 

@@ -182,6 +182,37 @@ class LayananPelanggan {
   Future<Akun> saya() async =>
       Akun.dariJson((await api.get('/saya'))['data'] as Map<String, dynamic>);
 
+  /// Ubah profil sendiri (`PATCH /saya`). `null` = kolom tidak dikirim, jadi
+  /// tidak berubah. [jabatan] kosong menghapus jabatan; hanya kolom itu yang
+  /// boleh dikosongkan di server. Email tidak bisa diubah. Jawaban: akun
+  /// terkini.
+  Future<Akun> perbaruiProfil({
+    String? nama,
+    String? telepon,
+    String? jabatan,
+  }) async {
+    final b = await api.patch('/saya', {
+      'nama': ?nama?.trim(),
+      'telepon': ?telepon?.trim(),
+      if (jabatan != null)
+        'jabatan': jabatan.trim().isEmpty ? null : jabatan.trim(),
+    });
+    // `PATCH` tidak menyegarkan cache `GET /saya` (bentuk jawabannya sama):
+    // tanpa ini layar yang dibuka offline menampilkan nama sebelum diubah.
+    await api.catatJawabanGet('/saya', b);
+    return Akun.dariJson(b['data'] as Map<String, dynamic>);
+  }
+
+  /// Hapus akun sendiri (`DELETE /saya`, REQ-AUTH-11). Server memeriksa sandi
+  /// lebih dulu, mewajibkan [konfirmasi] `true`, lalu mencabut semua sesi dan
+  /// perangkat. Sandi hanya dikirim sekali, tidak disimpan.
+  Future<HasilHapusAkun> hapusAkun({
+    required String sandi,
+    required bool konfirmasi,
+  }) async => HasilHapusAkun.dariJson(
+    await api.delete('/saya', {'sandi': sandi, 'konfirmasi': konfirmasi}),
+  );
+
   /// Ganti sandi sendiri (`POST /saya/ganti-sandi`). Sesi di HP ini tetap
   /// hidup; sesi di perangkat LAIN dicabut server. Jawaban: jumlah sesi lain
   /// yang dicabut.
@@ -367,6 +398,27 @@ class LayananPelanggan {
   /// [idAnggota] = `Anggota.id` (ID keanggotaan).
   Future<void> nonaktifkanAnggota(int idAnggota) =>
       api.post('/anggota/$idAnggota/nonaktifkan');
+
+  /// Undang orang ke perusahaan aktif (`POST /anggota/undangan`, PIC utama
+  /// saja). [peran] = `pic_utama` atau `staf`. Kode undangan dikirim server ke
+  /// email itu, tidak pernah ke aplikasi. Undangan lama untuk email yang sama
+  /// dibatalkan server.
+  Future<UndanganMenunggu> undangAnggota({
+    required String email,
+    required String peran,
+  }) async {
+    final b = await api.post('/anggota/undangan', {
+      'email': email.trim(),
+      'peran': peran,
+    });
+    return UndanganMenunggu.dariJson(b['data'] as Map<String, dynamic>);
+  }
+
+  /// Batalkan undangan yang belum dipakai (PIC utama saja). [idUndangan] =
+  /// `UndanganMenunggu.id`. Undangan perusahaan lain dijawab 404, sama dengan
+  /// yang tidak ada.
+  Future<void> batalkanUndangan(int idUndangan) =>
+      api.delete('/anggota/undangan/$idUndangan');
 
   /// Saklar notifikasi anggota ini di perusahaan aktif.
   Future<Map<String, bool>> preferensiNotifikasi() async =>

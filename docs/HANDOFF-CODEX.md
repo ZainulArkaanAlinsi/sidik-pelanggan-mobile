@@ -35,12 +35,28 @@ jangan menyalinnya sebagai fakta, periksa ulang (`gh run list`, `/api/health`).
   belum ada.
 - **Push belum terbukti.** `android/app/google-services.json` tidak ada di
   checkout; aplikasi berjalan tanpanya dan kotak masuk tetap sumber kebenaran.
-- **Belum ada layar** (`test/guard_tulis_test.dart` mencatatnya sebagai belum
-  dibangun, jadi tidak masuk daftar izin tulis): hapus akun dari dalam app
-  (kini hanya tautan web `hapusAkunUrl` di "Privasi & ketentuan"), undang dan
-  batalkan undangan anggota oleh PIC (yang ada hanya
-  `POST /anggota/{id}/nonaktifkan`), dan ubah profil (`PATCH /saya`). Semuanya
-  layar baru: butuh PNG dan persetujuan pemilik sebelum dikerjakan.
+- **Layar kelola akun: ada di kode, BELUM terpasang ke navigasi** (diperbarui
+  2 Des 2026, cabang `feat/akun-kelola-2des`). `lib/screens/akun/` kini memuat
+  `EditProfilScreen` (`PATCH /saya`), `HapusAkunScreen` (`DELETE /saya`),
+  `UndangAnggotaScreen` (`POST /anggota/undangan`), dan
+  `KartuUndanganMenunggu` (`DELETE /anggota/undangan/{id}`), lengkap dengan
+  layanan (`LayananPelanggan`), `SesiController.perbaruiProfil/hapusAkun`, dan
+  test. Tidak ada tombol, rute, atau `AnggotaScreen` yang memanggilnya: orang
+  di HP belum bisa membukanya. Jalan masuknya (tombol di Akun, kartu undangan di
+  `AnggotaScreen`) adalah perubahan tampilan: butuh PNG dan persetujuan
+  pemilik. PNG dipotret oleh `test/tampilan/akun_kelola_png_test.dart`
+  (`SIDIK_PNG_DIR=<folder di luar repo>`). Empat rute tulis itu kini masuk
+  daftar izin `test/guard_tulis_test.dart` (dasar: keputusan 20 Okt, §53 repo
+  API); daftar itu tidak membuat layarnya terjangkau. Hapus akun masih lewat
+  tautan web `hapusAkunUrl` di "Privasi & ketentuan" sampai layar dipasang.
+- **Kalimat `tetap_tersimpan` sebelum tombol hapus.** Kontrak API
+  (`docs/kontrak-api-pelanggan.md` `DELETE /saya`) meminta layar konfirmasi
+  menyebut apa yang tetap tersimpan SEBELUM tombol ditekan, dengan kalimat dari
+  balasan server. Balasan itu hanya ada sesudah akun terhapus, dan tidak ada
+  endpoint baca-saja untuk kalimat itu. `HapusAkunScreen` memakai kalimat tetap
+  buatan aplikasi sebelum menekan ("Rekaman perusahaan, seperti alat dan
+  sertifikat, tidak ikut dihapus.") dan menampilkan kedua daftar milik server
+  sesudahnya. Perlu keputusan pemilik/API sebelum layar dipasang.
 - **Sengaja tidak ada** (API mencabutnya, K-50-09, `routes/api_pelanggan.php`
   repo API): daftar mandiri, tambah alat, permintaan dan pesan ke lab. Jangan
   dihitung "belum dikerjakan".

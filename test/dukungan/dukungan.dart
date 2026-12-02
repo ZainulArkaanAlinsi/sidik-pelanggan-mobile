@@ -97,16 +97,17 @@ class PerangkatSudahLihatSambutan extends PenyimpanPerangkat {
 /// Firebase, pemasang APK, cek rilis GitHub, folder cache). [tambahan]
 /// dipasang PALING AKHIR; provider yang sudah dioverride di sini tidak boleh
 /// diulang di [tambahan] (Riverpod menolak override ganda): pakai parameter
-/// bernama untuk yang tersedia, mis. [pratinjau].
+/// bernama untuk yang tersedia, mis. [pratinjau] dan [cache].
 List<Override> overrideDasar({
   PenyimpanSesi? sesi,
   bool pembaruanAktif = false,
   PenyimpanPratinjau? pratinjau,
+  PenyimpanCache? cache,
   List<Override> tambahan = const [],
 }) => [
   pemasangApkProvider.overrideWithValue(const PemasangApkMati()),
   pembaruanAktifProvider.overrideWithValue(pembaruanAktif),
-  penyimpanCacheProvider.overrideWithValue(PenyimpanCacheMemori()),
+  penyimpanCacheProvider.overrideWithValue(cache ?? PenyimpanCacheMemori()),
   penyimpanPratinjauProvider.overrideWithValue(
     pratinjau ?? PenyimpanPratinjauMemori(),
   ),
