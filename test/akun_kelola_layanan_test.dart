@@ -20,6 +20,18 @@ import 'package:sidik_pelanggan/services/layanan_pelanggan.dart';
 
 import 'dukungan/dukungan.dart';
 
+/// Penyimpan sesi yang gagal dibersihkan (mis. Keystore tidak bisa ditulis).
+class _PenyimpanGagalHapus extends PenyimpanSesiMemori {
+  _PenyimpanGagalHapus({
+    super.tokenAwal,
+    super.perusahaanAwal,
+    super.penggunaAwal,
+  });
+
+  @override
+  Future<void> hapus() async => throw const FileSystemException('gagal');
+}
+
 Map<String, dynamic> _akun({
   String nama = 'Budi Anggota',
   String? telepon = '081200000001',
@@ -415,16 +427,19 @@ void main() {
     late PenyimpanSesiMemori penyimpan;
 
     /// Container dengan sesi tersimpan, server palsu [jawab], dan sesi sudah
-    /// dipulihkan lewat `GET /saya`.
+    /// dipulihkan lewat `GET /saya`. [gagalHapus]: penyimpan sesi melempar
+    /// saat dibersihkan.
     Future<ProviderContainer> siap(
-      Future<http.Response> Function(http.Request r) jawab,
-    ) async {
+      Future<http.Response> Function(http.Request r) jawab, {
+      bool gagalHapus = false,
+    }) async {
       diterima = [];
-      penyimpan = PenyimpanSesiMemori(
-        tokenAwal: 'tkn-uji',
-        perusahaanAwal: 3,
-        penggunaAwal: 7,
-      );
+      penyimpan =
+          (gagalHapus ? _PenyimpanGagalHapus.new : PenyimpanSesiMemori.new)(
+            tokenAwal: 'tkn-uji',
+            perusahaanAwal: 3,
+            penggunaAwal: 7,
+          );
       final api = ApiPelanggan(
         klien: MockClient((r) {
           diterima.add(r);
@@ -494,6 +509,31 @@ void main() {
         );
       },
     );
+
+    test('hapusAkun berhasil: banner "sesi berakhir" dibersihkan', () async {
+      final c = await siap((_) => _json(_hapusJawaban));
+      c.read(sesiBerakhirProvider.notifier).atur(true);
+
+      await c
+          .read(sesiProvider.notifier)
+          .hapusAkun(sandi: 'sandi-rahasia-1', konfirmasi: true);
+
+      expect(c.read(sesiBerakhirProvider), isFalse);
+    });
+
+    test('hapusAkun: penyimpanan gagal dibersihkan, hasil tetap kembali dan '
+        'sesi memori dibuang', () async {
+      final c = await siap((_) => _json(_hapusJawaban), gagalHapus: true);
+
+      final hasil = await c
+          .read(sesiProvider.notifier)
+          .hapusAkun(sandi: 'sandi-rahasia-1', konfirmasi: true);
+
+      expect(hasil.tetapTersimpan, contains('sertifikat'));
+      expect(c.read(sesiProvider).value, isNull);
+      expect(c.read(apiProvider).token, isNull);
+      expect(c.read(apiProvider).perusahaanId, isNull);
+    });
 
     test('hapusAkun gagal: sesi dan token lokal TETAP', () async {
       final c = await siap(

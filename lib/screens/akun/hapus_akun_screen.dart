@@ -13,6 +13,12 @@ import '../../widgets/halaman_sidik.dart';
 import '../../widgets/kolom_isian.dart';
 import '../../widgets/tombol_sidik.dart';
 
+/// Jawaban hilang di jalan, padahal server mungkin sudah menghapus akunnya.
+/// "Coba lagi" tidak tepat: token sudah dicabut, percobaan ulang kena 401.
+const _pesanKoneksiPutus =
+    'Koneksi terputus. Cek dulu apakah Anda masih bisa masuk; bila tidak, '
+    'akun sudah terhapus.';
+
 /// Hapus akun sendiri (`DELETE /saya`, REQ-AUTH-11). Dua pengaman di luar
 /// ketukan tombol: sandi, dan kotak persetujuan yang juga diwajibkan server.
 ///
@@ -59,8 +65,10 @@ class _HapusAkunScreenState extends ConsumerState<HapusAkunScreen> {
       final hasil = await ref
           .read(sesiProvider.notifier)
           .hapusAkun(sandi: _sandi.text, konfirmasi: _setuju);
-      _sandi.clear();
-      if (mounted) setState(() => _hasil = hasil);
+      if (mounted) {
+        _sandi.clear();
+        setState(() => _hasil = hasil);
+      }
     } on GalatApi catch (e) {
       if (!mounted) return;
       final g = galatFormulir(
@@ -69,7 +77,7 @@ class _HapusAkunScreenState extends ConsumerState<HapusAkunScreen> {
         kodeKeKolom: const {'sandi_salah': 'sandi'},
       );
       setState(() {
-        _galat = g.umum;
+        _galat = e.jaringan ? _pesanKoneksiPutus : g.umum;
         _galatIsian = g.isian;
       });
     } finally {
@@ -80,14 +88,22 @@ class _HapusAkunScreenState extends ConsumerState<HapusAkunScreen> {
   @override
   Widget build(BuildContext context) {
     final hasil = _hasil;
-    return HalamanSidik(
-      judul: 'Hapus akun',
-      latarPutih: true,
-      // Akunnya sudah tidak ada: kembali ke kerangka lama tidak ada artinya.
-      otomatisKembali: hasil == null,
-      isi: ListView(
-        padding: Spasi.denganTepiBawah(context, const EdgeInsets.all(Spasi.xl)),
-        children: hasil == null ? _formulir(context) : _selesai(context, hasil),
+    return PopScope(
+      canPop: !_sibuk,
+      child: HalamanSidik(
+        judul: 'Hapus akun',
+        latarPutih: true,
+        // Akunnya sudah tidak ada: kembali ke kerangka lama tidak ada artinya.
+        otomatisKembali: hasil == null,
+        isi: ListView(
+          padding: Spasi.denganTepiBawah(
+            context,
+            const EdgeInsets.all(Spasi.xl),
+          ),
+          children: hasil == null
+              ? _formulir(context)
+              : _selesai(context, hasil),
+        ),
       ),
     );
   }

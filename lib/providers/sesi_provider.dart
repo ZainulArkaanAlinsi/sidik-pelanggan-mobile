@@ -289,8 +289,8 @@ class SesiController extends AsyncNotifier<Sesi?> {
 
   /// Hapus akun, lalu buang sesi dan data di HP ini. Server sudah mencabut
   /// semua token dan perangkat push, jadi tidak ada `keluar` atau cabut push
-  /// (keduanya akan 401). Galat dilempar dan sesi lokal TIDAK dibuang. Layar
-  /// pemanggil tetap berdiri di atas gerbang untuk menampilkan hasilnya.
+  /// (keduanya akan 401). Galat server dilempar dan sesi lokal TIDAK dibuang.
+  /// Layar pemanggil tetap berdiri di atas gerbang untuk menampilkan hasilnya.
   Future<HasilHapusAkun> hapusAkun({
     required String sandi,
     required bool konfirmasi,
@@ -299,7 +299,14 @@ class SesiController extends AsyncNotifier<Sesi?> {
       sandi: sandi,
       konfirmasi: konfirmasi,
     );
-    await _bersihkanLokal(hapusData: true);
+    try {
+      await _bersihkanLokal(hapusData: true);
+    } catch (_) {
+      // Akun sudah terhapus: gagal I/O lokal tidak boleh menyembunyikan
+      // hasilnya. Sisa token di penyimpanan ditolak server (401) saat
+      // aplikasi dibuka lagi, lalu dibuang oleh [build].
+    }
+    ref.read(sesiBerakhirProvider.notifier).atur(false);
     return hasil;
   }
 
@@ -335,18 +342,22 @@ class SesiController extends AsyncNotifier<Sesi?> {
 
   /// [hapusData]: buang juga cache di HP ini (keluar sengaja). Sesi yang berakhir sendiri (401) TIDAK menghapusnya.
   Future<void> _bersihkanLokal({bool hapusData = false}) async {
-    await _penyimpan.hapus();
-    _api.token = null;
-    _api.perusahaanId = null;
-    _api.lingkupCache = null;
-    // PDF sertifikat selalu dibuang, juga saat sesi berakhir sendiri: berbeda
-    // dari cache jawaban, tidak ada manfaat menyimpannya untuk akun yang
-    // belum tentu masuk lagi.
-    await ref.read(penyimpanPratinjauProvider).bersihkan();
-    if (hapusData) {
-      await ref.read(penyimpanCacheProvider).hapusSemua();
+    try {
+      await _penyimpan.hapus();
+      // PDF sertifikat selalu dibuang, juga saat sesi berakhir sendiri:
+      // berbeda dari cache jawaban, tidak ada manfaat menyimpannya untuk akun
+      // yang belum tentu masuk lagi.
+      await ref.read(penyimpanPratinjauProvider).bersihkan();
+      if (hapusData) {
+        await ref.read(penyimpanCacheProvider).hapusSemua();
+      }
+    } finally {
+      // Sesi di memori selalu dibuang, juga bila I/O di atas gagal.
+      _api.token = null;
+      _api.perusahaanId = null;
+      _api.lingkupCache = null;
+      state = const AsyncData(null);
     }
-    state = const AsyncData(null);
   }
 }
 

@@ -356,7 +356,7 @@ void main() {
       expect(_tombol(tester, 'Hapus akun saya').onPressed, isNull);
     });
 
-    testWidgets('memuat: tombol sibuk, kotak persetujuan terkunci', (
+    testWidgets('memuat: tombol sibuk, centang terkunci, kembali ditahan', (
       tester,
     ) async {
       final tahan = Completer<void>();
@@ -373,6 +373,11 @@ void main() {
             .onChanged,
         isNull,
       );
+      await tester.pageBack();
+      // Bukan pumpAndSettle: indikator sibuk tidak pernah berhenti beranimasi.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(HapusAkunScreen), findsOneWidget);
 
       tahan.complete();
       await tester.pumpAndSettle();
@@ -468,7 +473,7 @@ void main() {
       expect(find.text('Coba lagi dalam 32 detik.'), findsNothing);
     });
 
-    testWidgets('jaringan putus: kalimat umum, sesi TETAP, bisa dicoba lagi', (
+    testWidgets('jaringan putus: minta cek masuk dulu, sesi TETAP', (
       tester,
     ) async {
       final palsu = _Palsu(
@@ -479,7 +484,18 @@ void main() {
       await isiDanCentang(tester);
       await _tekan(tester, 'Hapus akun saya');
 
-      expect(find.text('Tidak ada sambungan.'), findsOneWidget);
+      expect(
+        find.text(
+          'Koneksi terputus. Cek dulu apakah Anda masih bisa masuk; bila '
+          'tidak, akun sudah terhapus.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Tidak ada sambungan.'), findsNothing);
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(HapusAkunScreen)),
+      );
+      expect(c.read(sesiProvider).value, isNotNull);
       expect(_tombol(tester, 'Hapus akun saya').onPressed, isNotNull);
     });
   });
