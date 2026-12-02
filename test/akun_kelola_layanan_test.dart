@@ -13,6 +13,7 @@ import 'package:http/testing.dart';
 import 'package:sidik_pelanggan/core/api_pelanggan.dart';
 import 'package:sidik_pelanggan/core/konfigurasi.dart';
 import 'package:sidik_pelanggan/core/penyimpan_cache.dart';
+import 'package:sidik_pelanggan/core/penyimpan_pratinjau.dart';
 import 'package:sidik_pelanggan/models/akun.dart';
 import 'package:sidik_pelanggan/models/galat_formulir.dart';
 import 'package:sidik_pelanggan/providers/sesi_provider.dart';
@@ -30,6 +31,26 @@ class _PenyimpanGagalHapus extends PenyimpanSesiMemori {
 
   @override
   Future<void> hapus() async => throw const FileSystemException('gagal');
+}
+
+/// Folder PDF sertifikat yang gagal dibersihkan. [gagal] dinyalakan SETELAH
+/// sesi dipulihkan: pemulihan sesi membersihkan folder tanpa menunggu hasilnya,
+/// jadi galat di sana akan lolos sebagai galat async dan bukan bagian uji.
+class _PratinjauGagalBersihkan extends PenyimpanPratinjauMemori {
+  bool gagal = false;
+
+  @override
+  Future<void> bersihkan() async {
+    await super.bersihkan();
+    if (gagal) throw const FileSystemException('pratinjau gagal');
+  }
+}
+
+/// Cache jawaban yang gagal dikosongkan.
+class _CacheGagalHapusSemua extends PenyimpanCacheMemori {
+  @override
+  Future<void> hapusSemua() async =>
+      throw const FileSystemException('cache gagal');
 }
 
 Map<String, dynamic> _akun({
@@ -428,10 +449,13 @@ void main() {
 
     /// Container dengan sesi tersimpan, server palsu [jawab], dan sesi sudah
     /// dipulihkan lewat `GET /saya`. [gagalHapus]: penyimpan sesi melempar
-    /// saat dibersihkan.
+    /// saat dibersihkan. [pratinjau] dan [cache]: pengganti penyimpan PDF
+    /// sertifikat dan cache jawaban.
     Future<ProviderContainer> siap(
       Future<http.Response> Function(http.Request r) jawab, {
       bool gagalHapus = false,
+      PenyimpanPratinjau? pratinjau,
+      PenyimpanCache? cache,
     }) async {
       diterima = [];
       penyimpan =
@@ -453,6 +477,8 @@ void main() {
       final c = ProviderContainer(
         overrides: overrideDasar(
           sesi: penyimpan,
+          pratinjau: pratinjau,
+          cache: cache,
           tambahan: [apiProvider.overrideWithValue(api)],
         ),
       );
@@ -533,6 +559,120 @@ void main() {
       expect(c.read(sesiProvider).value, isNull);
       expect(c.read(apiProvider).token, isNull);
       expect(c.read(apiProvider).perusahaanId, isNull);
+    });
+
+    test('hapusAkun: token gagal dihapus, PDF sertifikat dan cache tetap '
+        'dibuang dari HP', () async {
+      final pratinjau = PenyimpanPratinjauMemori();
+      final cache = PenyimpanCacheMemori();
+      final c = await siap(
+        (_) => _json(_hapusJawaban),
+        gagalHapus: true,
+        pratinjau: pratinjau,
+        cache: cache,
+      );
+      await cache.simpan('kunci-uji', '{"x":1}');
+      final sebelum = pratinjau.dibersihkan;
+
+      await c
+          .read(sesiProvider.notifier)
+          .hapusAkun(sandi: 'sandi-rahasia-1', konfirmasi: true);
+
+      expect(pratinjau.dibersihkan, sebelum + 1);
+      expect(cache.isi, isEmpty);
+    });
+
+    test('hapusAkun: PDF sertifikat gagal dibuang, cache dan sesi memori '
+        'tetap dibuang, hasil tetap kembali', () async {
+      final pratinjau = _PratinjauGagalBersihkan();
+      final cache = PenyimpanCacheMemori();
+      final c = await siap(
+        (_) => _json(_hapusJawaban),
+        pratinjau: pratinjau,
+        cache: cache,
+      );
+      await cache.simpan('kunci-uji', '{"x":1}');
+      pratinjau.gagal = true;
+
+      final hasil = await c
+          .read(sesiProvider.notifier)
+          .hapusAkun(sandi: 'sandi-rahasia-1', konfirmasi: true);
+
+      expect(hasil.tetapTersimpan, contains('sertifikat'));
+      expect(cache.isi, isEmpty);
+      expect(penyimpan.tokenAwal, isNull);
+      expect(c.read(sesiProvider).value, isNull);
+      expect(c.read(apiProvider).token, isNull);
+    });
+
+    test('hapusAkun: cache gagal dikosongkan, token, PDF sertifikat, dan '
+        'sesi memori tetap dibuang, hasil tetap kembali', () async {
+      final pratinjau = PenyimpanPratinjauMemori();
+      final c = await siap(
+        (_) => _json(_hapusJawaban),
+        pratinjau: pratinjau,
+        cache: _CacheGagalHapusSemua(),
+      );
+      final sebelum = pratinjau.dibersihkan;
+
+      final hasil = await c
+          .read(sesiProvider.notifier)
+          .hapusAkun(sandi: 'sandi-rahasia-1', konfirmasi: true);
+
+      expect(hasil.tetapTersimpan, contains('sertifikat'));
+      expect(penyimpan.tokenAwal, isNull);
+      expect(pratinjau.dibersihkan, sebelum + 1);
+      expect(c.read(sesiProvider).value, isNull);
+      expect(c.read(apiProvider).token, isNull);
+    });
+
+    test('keluar: token gagal dihapus, galat pertama dilempar tetapi PDF, '
+        'cache, dan sesi memori tetap dibuang', () async {
+      final pratinjau = PenyimpanPratinjauMemori();
+      final cache = PenyimpanCacheMemori();
+      final c = await siap(
+        (_) => _json({'message': 'ok'}),
+        gagalHapus: true,
+        pratinjau: pratinjau,
+        cache: cache,
+      );
+      await cache.simpan('kunci-uji', '{"x":1}');
+      final sebelum = pratinjau.dibersihkan;
+
+      await expectLater(
+        c.read(sesiProvider.notifier).keluar(),
+        throwsA(isA<FileSystemException>()),
+      );
+
+      expect(pratinjau.dibersihkan, sebelum + 1);
+      expect(cache.isi, isEmpty);
+      expect(c.read(sesiProvider).value, isNull);
+      expect(c.read(apiProvider).token, isNull);
+    });
+
+    test('sesi berakhir (401): galat I/O lokal tidak lolos sebagai galat async, '
+        'PDF dibuang, cache TETAP', () async {
+      final pratinjau = PenyimpanPratinjauMemori();
+      final cache = PenyimpanCacheMemori();
+      final c = await siap(
+        (_) => _json(_hapusJawaban),
+        gagalHapus: true,
+        pratinjau: pratinjau,
+        cache: cache,
+      );
+      await cache.simpan('kunci-uji', '{"x":1}');
+      final sebelum = pratinjau.dibersihkan;
+
+      c.read(apiProvider).saatTokenDitolak!();
+      // Biarkan pembersihan tanpa-tunggu itu selesai; galat yang lolos akan
+      // menggagalkan tes ini sebagai galat async tak tertangkap.
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(c.read(sesiProvider).value, isNull);
+      expect(c.read(sesiBerakhirProvider), isTrue);
+      expect(pratinjau.dibersihkan, sebelum + 1);
+      expect(cache.isi, isNotEmpty);
     });
 
     test('hapusAkun gagal: sesi dan token lokal TETAP', () async {

@@ -138,7 +138,9 @@ class SesiController extends AsyncNotifier<Sesi?> {
     _api.saatTokenDitolak = () {
       if (state.value != null) {
         ref.read(sesiBerakhirProvider.notifier).atur(true);
-        _bersihkanLokal();
+        // Dipanggil dari jalur respons 401 tanpa yang menunggu: galat I/O
+        // lokal di sini tidak boleh jadi galat async yang tak tertangkap.
+        unawaited(_bersihkanLokal().catchError((_) {}));
       }
     };
 
@@ -341,23 +343,40 @@ class SesiController extends AsyncNotifier<Sesi?> {
   }
 
   /// [hapusData]: buang juga cache di HP ini (keluar sengaja). Sesi yang berakhir sendiri (401) TIDAK menghapusnya.
+  ///
+  /// Tiap langkah penyimpanan dicoba sendiri-sendiri: token yang gagal dihapus
+  /// tidak boleh membuat PDF sertifikat atau cache akun ini tertinggal di HP
+  /// yang mungkin dipakai orang lain. Galat PERTAMA dilempar ulang setelah
+  /// semua langkah dicoba dan sesi memori dibuang, supaya pemanggil tetap tahu.
   Future<void> _bersihkanLokal({bool hapusData = false}) async {
-    try {
-      await _penyimpan.hapus();
-      // PDF sertifikat selalu dibuang, juga saat sesi berakhir sendiri:
-      // berbeda dari cache jawaban, tidak ada manfaat menyimpannya untuk akun
-      // yang belum tentu masuk lagi.
-      await ref.read(penyimpanPratinjauProvider).bersihkan();
-      if (hapusData) {
-        await ref.read(penyimpanCacheProvider).hapusSemua();
+    Object? galat;
+    StackTrace? jejak;
+    Future<void> coba(Future<void> Function() langkah) async {
+      try {
+        await langkah();
+      } catch (e, s) {
+        galat ??= e;
+        jejak ??= s;
       }
-    } finally {
-      // Sesi di memori selalu dibuang, juga bila I/O di atas gagal.
-      _api.token = null;
-      _api.perusahaanId = null;
-      _api.lingkupCache = null;
-      state = const AsyncData(null);
     }
+
+    await coba(_penyimpan.hapus);
+    // PDF sertifikat selalu dibuang, juga saat sesi berakhir sendiri:
+    // berbeda dari cache jawaban, tidak ada manfaat menyimpannya untuk akun
+    // yang belum tentu masuk lagi.
+    await coba(() => ref.read(penyimpanPratinjauProvider).bersihkan());
+    if (hapusData) {
+      await coba(() => ref.read(penyimpanCacheProvider).hapusSemua());
+    }
+
+    // Sesi di memori selalu dibuang, juga bila I/O di atas gagal.
+    _api.token = null;
+    _api.perusahaanId = null;
+    _api.lingkupCache = null;
+    state = const AsyncData(null);
+
+    final pertama = galat;
+    if (pertama != null) Error.throwWithStackTrace(pertama, jejak!);
   }
 }
 
