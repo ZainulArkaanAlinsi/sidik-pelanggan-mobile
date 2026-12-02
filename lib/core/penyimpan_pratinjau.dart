@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -32,6 +33,12 @@ class PenyimpanPratinjau {
   final int maks;
   static int _urut = 0;
 
+  /// Antrean simpan per berkas tujuan (kuncinya path tujuan): simpan untuk
+  /// sertifikat yang sama berjalan satu per satu. Tanpa ini, dua `rename`
+  /// serentak ke tujuan yang sama kadang ditolak Windows ("Access is denied",
+  /// errno 5) dan salah satu simpan gagal.
+  static final Map<String, Future<void>> _antrean = {};
+
   Future<Directory> _folder({bool buat = true}) async {
     final akar = await _akar();
     final d = Directory('${akar.path}/$namaFolder');
@@ -43,24 +50,48 @@ class PenyimpanPratinjau {
   /// ditimpa. Ditulis ke berkas sementara lalu diganti nama, supaya proses
   /// yang mati di tengah jalan tidak meninggalkan PDF separuh. Berkas sementara
   /// yang gagal dipindah dibuang lagi.
+  ///
+  /// Simpan untuk sertifikat yang sama diantre satu per satu ([_antrean]);
+  /// sertifikat yang berbeda tetap berjalan serentak.
   Future<File> simpan(int idSertifikat, Uint8List byte) async {
     final dir = await _folder();
     final tujuan = File('${dir.path}/sertifikat-$idSertifikat.pdf');
-    // Nama sementara unik per panggilan: dua simpan untuk sertifikat yang sama
-    // (ketuk ganda, dua layar) tidak saling menimpa atau saling memindahkan
-    // berkas sementara; yang terakhir selesai yang menang, utuh.
-    final sementara = File('${tujuan.path}.${_urut++}.tmp');
-    try {
-      await sementara.writeAsBytes(byte, flush: true);
-      await sementara.rename(tujuan.path);
-    } catch (_) {
+    await _antre(tujuan.path, () async {
+      // Nama sementara unik per panggilan: dua simpan untuk sertifikat yang
+      // sama (ketuk ganda, dua layar) tidak saling menimpa berkas sementara;
+      // yang terakhir mendapat giliran yang menang, utuh.
+      final sementara = File('${tujuan.path}.${_urut++}.tmp');
       try {
-        if (await sementara.exists()) await sementara.delete();
-      } catch (_) {}
-      rethrow;
-    }
+        await sementara.writeAsBytes(byte, flush: true);
+        await sementara.rename(tujuan.path);
+      } catch (_) {
+        try {
+          if (await sementara.exists()) await sementara.delete();
+        } catch (_) {}
+        rethrow;
+      }
+    });
     await _rapikan(dir);
     return tujuan;
+  }
+
+  /// Jalankan [kerja] setelah semua kerja sebelumnya dengan [kunci] yang sama
+  /// selesai (berhasil atau gagal). Galat [kerja] sampai ke pemanggilnya sendiri
+  /// dan tidak menahan antrean.
+  static Future<void> _antre(
+    String kunci,
+    Future<void> Function() kerja,
+  ) async {
+    final sebelumnya = _antrean[kunci];
+    final selesai = Completer<void>();
+    _antrean[kunci] = selesai.future;
+    try {
+      if (sebelumnya != null) await sebelumnya;
+      await kerja();
+    } finally {
+      selesai.complete();
+      if (identical(_antrean[kunci], selesai.future)) _antrean.remove(kunci);
+    }
   }
 
   /// Buang semua salinan. Dicoba sebaik mungkin: gagal atau macet (batas 3

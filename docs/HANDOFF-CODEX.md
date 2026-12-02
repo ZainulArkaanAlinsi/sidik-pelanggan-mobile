@@ -12,6 +12,59 @@ rilis lewat update otomatis di aplikasi. Bahasa ke pemilik: Indonesia santai, si
 
 ---
 
+## Pembaruan 1 Des 2026 — app pelanggan (mendahului pembaruan 23 Okt di bawah)
+
+Diperiksa terhadap kode repo ini (`main` = `9fae120`, 25 Nov 2026) dan riwayat
+git-nya. Hanya yang terbukti dari kode dan git yang ditulis di sini. Status CI,
+deploy API, PR terbuka, dan uji di HP nyata TIDAK diperiksa pada pembaruan ini:
+jangan menyalinnya sebagai fakta, periksa ulang (`gh run list`, `/api/health`).
+
+- **Rilis terbit terakhir `v0.3.1+6`** (tag `v0.3.1+6` = commit `4cc6834`,
+  18 Nov 2026). Tag yang ada: `v0.2.0+2`, `v0.2.1+3`, `v0.2.2+4`, `v0.3.0+5`,
+  `v0.3.1+6`. Kalimat "sudah terbit `v0.2.1+3`" di pembaruan 23 Okt sudah usang.
+- **Kode lebih baru daripada APK terakhir.** PR #38 (`9fae120`, 25 Nov) membuat
+  terima-undangan mengikuti kontrak server untuk email yang SUDAH punya akun
+  (sandi akun lama diminta; `lib/services/layanan_pelanggan.dart`,
+  `lib/screens/auth/terima_undangan_screen.dart`). Commit itu bukan leluhur tag
+  `v0.3.1+6`, jadi APK `0.3.1+6` belum memuatnya. `pubspec.yaml` dinaikkan ke
+  `0.3.2+7` untuk APK berikutnya; rilis `0.3.2+7` BELUM dibuat.
+- **Rilis butuh pemilik.** `tool/rilis.ps1` menolak APK bertanda tangan debug;
+  `android/key.properties` tidak ada di checkout (lokasi kunci dari pemilik,
+  jangan dicetak atau di-commit). Uji HP nyata (update dari 0.3.1, login lewat
+  undangan email baru dan email yang sudah punya akun, lihat alat, unduh PDF)
+  belum ada.
+- **Push belum terbukti.** `android/app/google-services.json` tidak ada di
+  checkout; aplikasi berjalan tanpanya dan kotak masuk tetap sumber kebenaran.
+- **Belum ada layar** (`test/guard_tulis_test.dart` mencatatnya sebagai belum
+  dibangun, jadi tidak masuk daftar izin tulis): hapus akun dari dalam app
+  (kini hanya tautan web `hapusAkunUrl` di "Privasi & ketentuan"), undang dan
+  batalkan undangan anggota oleh PIC (yang ada hanya
+  `POST /anggota/{id}/nonaktifkan`), dan ubah profil (`PATCH /saya`). Semuanya
+  layar baru: butuh PNG dan persetujuan pemilik sebelum dikerjakan.
+- **Sengaja tidak ada** (API mencabutnya, K-50-09, `routes/api_pelanggan.php`
+  repo API): daftar mandiri, tambah alat, permintaan dan pesan ke lab. Jangan
+  dihitung "belum dikerjakan".
+- **Sejak 23 Okt** (git log): perbaikan pesan unduhan dan panel pembaruan
+  (`5d4d4a5`, 10 Nov); ganti sandi, preferensi notifikasi, anggota (`daf7154`,
+  12 Nov); beranda ringkas dan daftar alat (`a2b3c2a`, 12 Nov); arsip sertifikat
+  (`4178c77`, 13 Nov); revisi desain 14–17 Nov (Bento Lab lalu token "tenang",
+  lihat `docs/standar-kualitas-desain.md`); "Hubungi PT SIDIK" (`f12570e`,
+  18 Nov); versi `0.3.0+5` (`86644e3`) dan `0.3.1+6` (`4cc6834`); PR #38.
+- Normalisasi pencarian `q` di API sudah ada (`7b85eb8b`); teks petunjuk di
+  Arsip belum disesuaikan. Rinciannya di `docs/kebutuhan-api-pelanggan.md` §6.
+- **Test `pratinjau_pdf_test.dart` "dua simpan bersamaan" yang flaky di
+  Windows sudah diperbaiki** di kode, bukan di test: `PenyimpanPratinjau.simpan`
+  kini mengantre simpan per berkas tujuan (`lib/core/penyimpan_pratinjau.dart`).
+  Sebelumnya test itu gagal 5 dari 15 run berturut-turut dengan
+  `PathAccessException ... Access is denied (errno 5)` pada `rename`; sesudahnya
+  20 dari 20 lulus. Test baru mengulang simpan serentak 25 putaran dalam satu
+  proses. Semua angka ini diukur di Windows lokal, tidak di CI Linux (di sana
+  gejalanya tidak diperiksa), jadi CI hijau bukan bukti perbaikan ini.
+
+Dokumen di bawah ini ditulis 22–23 Okt: baca sebagai riwayat. Bagian yang
+membahas app lab, Studio, dan API (§1, §2, §4–§7) bukan tentang repo ini dan
+tidak diperiksa ulang pada pembaruan 1 Des.
+
 ## Pembaruan 23 Okt 2026 — mendahului status historis di bawah
 
 Bagian berikut memperbarui status yang sudah diperiksa. Snapshot 22 Okt dan

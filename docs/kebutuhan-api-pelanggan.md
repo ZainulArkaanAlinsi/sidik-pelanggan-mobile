@@ -237,26 +237,36 @@ karakter) memakai daftar sertifikat biasa, bukan `?q=` garis waktu, supaya
 hasilnya satu daftar datar dengan satu permintaan. Kata kosong kembali ke garis
 waktu. Hal yang perlu diketahui:
 
-- `GET /sertifikat?q=` mencocokkan SECARA HARFIAH (bukan format-agnostik):
-  `cal-2026-10-0001` tidak menemukan `CAL/2026/10/0001`. Pencocokan yang
-  menyamakan format hanya ada di `?q=` garis waktu (kontrak §4).
+- (Keadaan SEBELUM API `7b85eb8b`; sudah usang, lihat butir normalisasi di
+  bawah.) `GET /sertifikat?q=` mencocokkan SECARA HARFIAH (bukan
+  format-agnostik): `cal-2026-10-0001` tidak menemukan `CAL/2026/10/0001`.
+  Pencocokan yang menyamakan format hanya ada di `?q=` garis waktu (kontrak §4).
 - Cakupan `q` di `GET /sertifikat` tidak tertulis di kontrak Arsip & Pencarian
-  (hanya "tidak diubah"). Kode `SertifikatController::index` pada branch
-  `feat/arsip-cari-terpadu-20261112` mencocokkan nomor sertifikat, nama alat,
-  nomor seri TERDAFTAR, dan nomor order (`calibration_sessions.nomor_order`
-  serta `orders.nomor`); di `main` API belum ada nomor order. Nomor seri yang
-  hanya diketik teknisi di lembar kerja tidak tercakup di jalur ini.
+  (hanya "tidak diubah"). Kode `SertifikatController::index` mencocokkan nomor
+  sertifikat, nama alat, nomor seri TERDAFTAR, dan nomor order
+  (`calibration_sessions.nomor_order` serta `orders.nomor`); pada `origin/main`
+  API hal itu sudah ada (`SertifikatController.php`, komentar baris 64-71;
+  sebelumnya hanya di branch `feat/arsip-cari-terpadu-20261112`). Nomor seri
+  yang hanya diketik teknisi di lembar kerja tidak tercakup di jalur ini.
 - Baris `GET /sertifikat` tidak memuat `nomor_order`, jadi kartu hasil tidak
   menunjukkan order yang cocok.
-- **Permintaan ke API (pekerjaan terpisah, belum dikerjakan): normalisasi `q`
-  di `GET /sertifikat?q=`**, seperti `?q=` garis waktu: huruf besar-kecil, `/`,
-  `-`, dan spasi diabaikan (`CAL-2026-10-0001` = `CAL/2026/10/0001`), dan nomor
-  seri yang diketik teknisi ikut dicocokkan. Sampai itu ada, keputusan produk:
-  pencarian tetap harfiah dan aplikasi jujur soal itu. Petunjuk di bawah kolom
-  cari ("Tulis nomor persis seperti di sertifikat.") dan keadaan "Tidak ada yang
-  cocok" menyebutnya, dan keadaan kosong juga memberi tahu bahwa sertifikat yang
-  sudah direvisi ada di Daftar lewat sakelar "Tampilkan juga yang sudah
-  direvisi" (hasil cari Arsip tidak menyertakan revisi lama).
+- **Normalisasi `q` di `GET /sertifikat?q=` SUDAH ada di API** (diperiksa 1 Des
+  2026): commit API `7b85eb8b` (#261, 13 Nov 2026, ada di `origin/main` API)
+  menambah `PolaCari` untuk rute pelanggan `/sertifikat`, `/alat`, dan `/paket`.
+  Deretan spasi, tab, baris baru, `/`, `-`, `.`, dan `_` diperlakukan sebagai
+  pemisah, jadi `CAL-2026-10-0001` menemukan `CAL/2026/10/0001`; kata yang hanya
+  tanda baca menghasilkan daftar kosong. Yang TIDAK terbukti dari diff itu:
+  pencocokan nomor seri yang hanya diketik teknisi (tetap hanya nomor seri
+  terdaftar) dan perilaku huruf besar-kecil (diserahkan ke collation database,
+  tidak diuji di sini). Pencocokan format-agnostik `?q=` garis waktu
+  (kontrak §4) tidak berubah.
+- **Aplikasi BELUM menyesuaikan diri.** Teks di bawah kolom cari ("Tulis nomor
+  persis seperti di sertifikat.", `lib/screens/sertifikat/arsip_screen.dart`)
+  dan keadaan "Tidak ada yang cocok" masih menyebut pencarian harfiah. Itu
+  perubahan teks layar, jadi menunggu PNG dan persetujuan pemilik; tidak diubah
+  di sini. Keadaan kosong juga memberi tahu bahwa sertifikat yang sudah direvisi
+  ada di Daftar lewat sakelar "Tampilkan juga yang sudah direvisi" (hasil cari
+  Arsip tidak menyertakan revisi lama).
 - Penelusuran garis waktu memang tetap tanpa kata cari di aplikasi; bila
   kelak butuh "persempit hitungan per periode", `?q=` garis waktu sudah ada
   di server.
