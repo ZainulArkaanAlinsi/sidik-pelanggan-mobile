@@ -38,7 +38,7 @@ void main() {
       dikecualikan: 'lib/widgets/kartu_sidik.dart',
       baseline: const {
         'lib/screens/akun/akun_screen.dart': 1,
-        'lib/screens/akun/anggota_screen.dart': 2,
+        'lib/screens/akun/anggota_screen.dart': 1,
         'lib/screens/gerbang.dart': 1,
         'lib/screens/notifikasi/notifikasi_screen.dart': 1,
         'lib/screens/paket/paket_detail_screen.dart': 3,
@@ -72,7 +72,6 @@ void main() {
       dikecualikan: '',
       baseline: const {
         'lib/screens/akun/akun_screen.dart': 1,
-        'lib/screens/akun/anggota_screen.dart': 1,
         'lib/screens/paket/paket_detail_screen.dart': 1,
         // `Alat.merkModel`: "merk · model" dibentuk di model, bukan di layar.
         'lib/models/data_pelanggan.dart': 1,

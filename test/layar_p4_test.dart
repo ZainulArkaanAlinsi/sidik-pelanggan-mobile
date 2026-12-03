@@ -20,8 +20,12 @@ import 'package:sidik_pelanggan/models/paket.dart';
 import 'package:sidik_pelanggan/providers/sesi_provider.dart';
 import 'package:sidik_pelanggan/screens/akun/akun_screen.dart';
 import 'package:sidik_pelanggan/screens/akun/anggota_screen.dart';
+import 'package:sidik_pelanggan/screens/akun/edit_profil_screen.dart';
 import 'package:sidik_pelanggan/screens/akun/ganti_sandi_screen.dart';
+import 'package:sidik_pelanggan/screens/akun/hapus_akun_screen.dart';
+import 'package:sidik_pelanggan/screens/akun/kartu_undangan_menunggu.dart';
 import 'package:sidik_pelanggan/screens/akun/preferensi_notifikasi_screen.dart';
+import 'package:sidik_pelanggan/screens/akun/undang_anggota_screen.dart';
 import 'package:sidik_pelanggan/screens/paket/paket_detail_screen.dart';
 import 'package:sidik_pelanggan/screens/paket/paket_screen.dart';
 import 'package:sidik_pelanggan/services/layanan_pelanggan.dart';
@@ -409,6 +413,23 @@ void main() {
       },
     );
 
+    testWidgets('PIC utama: Undang anggota membuka layar undangan, undangan '
+        'menunggu bisa dibatalkan', (tester) async {
+      layarHp(tester, tinggi: 1600);
+      await tester.pumpWidget(_layar(const AnggotaScreen(), _Palsu()));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(KartuUndanganMenunggu), findsOneWidget);
+      expect(
+        find.widgetWithText(TombolSidik, 'Batalkan undangan'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.widgetWithText(TombolSidik, 'Undang anggota'));
+      await tester.pumpAndSettle();
+      expect(find.byType(UndangAnggotaScreen), findsOneWidget);
+    });
+
     testWidgets('staf: tanpa tombol ubah dan tanpa daftar undangan', (
       tester,
     ) async {
@@ -421,6 +442,8 @@ void main() {
       expect(find.text('Sari Staf'), findsOneWidget);
       expect(find.text('Nonaktifkan'), findsNothing);
       expect(find.text('baru@contoh.test'), findsNothing);
+      expect(find.text('Undang anggota'), findsNothing);
+      expect(find.byType(KartuUndanganMenunggu), findsNothing);
       expect(
         find.textContaining('hanya bisa dilakukan PIC utama'),
         findsOneWidget,
@@ -667,6 +690,8 @@ void main() {
         ('Anggota perusahaan', AnggotaScreen),
         ('Pengaturan notifikasi', PreferensiNotifikasiScreen),
         ('Ganti sandi', GantiSandiScreen),
+        ('Ubah profil', EditProfilScreen),
+        ('Hapus akun', HapusAkunScreen),
       ]) {
         await tester.pumpWidget(_layar(const AkunScreen(), palsu));
         await tester.pumpAndSettle();

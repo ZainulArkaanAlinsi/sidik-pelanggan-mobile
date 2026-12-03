@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_pelanggan.dart';
-import '../../core/format.dart';
 import '../../core/tema/spasi.dart';
 import '../../core/tema/warna_sidik.dart';
 import '../../models/anggota.dart';
@@ -16,15 +15,18 @@ import '../../widgets/keadaan_galat.dart';
 import '../../widgets/kerangka.dart';
 import '../../widgets/status_tampil.dart';
 import '../../widgets/tombol_sidik.dart';
+import 'kartu_undangan_menunggu.dart';
+import 'undang_anggota_screen.dart';
 
 /// Anggota perusahaan yang sedang dibuka (REQ-ANG-03: semua peran boleh
 /// melihat). PIC utama juga bisa menonaktifkan anggota lain; server tetap
 /// yang menegakkan aturannya (`peran:pic_utama`), tombolnya disembunyikan dari
 /// staf supaya tidak ada tombol yang pasti gagal.
 ///
-/// Layar ini TIDAK membuat atau membatalkan undangan, dan tidak pernah
-/// menawarkan penonaktifan diri sendiri (baris milik pemanggil ditandai server
-/// lewat `saya`).
+/// PIC utama juga bisa mengundang anggota (`UndangAnggotaScreen`) dan
+/// membatalkan undangan yang menunggu (`KartuUndanganMenunggu`). Layar ini
+/// tidak pernah menawarkan penonaktifan diri sendiri (baris milik pemanggil
+/// ditandai server lewat `saya`).
 class AnggotaScreen extends ConsumerStatefulWidget {
   const AnggotaScreen({super.key});
 
@@ -144,6 +146,19 @@ class _Isi extends StatelessWidget {
             style: t.bodySmall,
           ),
         ],
+        if (data.sayaPicUtama) ...[
+          const SizedBox(height: Spasi.md),
+          TombolSidik(
+            label: 'Undang anggota',
+            ikon: Icons.person_add_alt_1_outlined,
+            penuh: true,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const UndangAnggotaScreen(),
+              ),
+            ),
+          ),
+        ],
         const BagianSidik('Anggota aktif'),
         for (final a in aktif)
           Padding(
@@ -175,27 +190,7 @@ class _Isi extends StatelessWidget {
           for (final u in data.undangan)
             Padding(
               padding: const EdgeInsets.only(bottom: Spasi.md),
-              child: KartuSidik(
-                child: Row(
-                  children: [
-                    const Icon(Icons.mail_outline),
-                    const SizedBox(width: Spasi.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(u.email, style: t.titleSmall),
-                          Text(
-                            '${u.labelPeran} · berlaku sampai '
-                            '${Format.tanggal(u.kedaluwarsa)}',
-                            style: t.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              child: KartuUndanganMenunggu(u, key: ValueKey(u.id)),
             ),
         ],
       ],
