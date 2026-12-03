@@ -16,7 +16,9 @@ import '../gerbang.dart';
 import '../paket/paket_screen.dart';
 import 'anggota_screen.dart';
 import 'bantuan_screen.dart';
+import 'edit_profil_screen.dart';
 import 'ganti_sandi_screen.dart';
+import 'hapus_akun_screen.dart';
 import 'hubungi_screen.dart';
 import 'preferensi_notifikasi_screen.dart';
 
@@ -180,6 +182,11 @@ class AkunScreen extends ConsumerWidget {
           KelompokBaris(
             baris: [
               BarisMenu(
+                ikon: Icons.edit_outlined,
+                judul: 'Ubah profil',
+                onTap: () => _buka(context, const EditProfilScreen()),
+              ),
+              BarisMenu(
                 ikon: Icons.notifications_active_outlined,
                 judul: 'Pengaturan notifikasi',
                 onTap: () => _buka(context, const PreferensiNotifikasiScreen()),
@@ -188,6 +195,11 @@ class AkunScreen extends ConsumerWidget {
                 ikon: Icons.lock_reset_outlined,
                 judul: 'Ganti sandi',
                 onTap: () => _buka(context, const GantiSandiScreen()),
+              ),
+              BarisMenu(
+                ikon: Icons.person_remove_outlined,
+                judul: 'Hapus akun',
+                onTap: () => _buka(context, const HapusAkunScreen()),
               ),
             ],
           ),

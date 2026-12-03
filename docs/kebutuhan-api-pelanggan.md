@@ -21,12 +21,12 @@ Bagian 3 dan 4 adalah yang BELUM ada di server; isinya usulan, bukan kontrak.
 Semua 404 (data perusahaan lain atau tidak ada) ditampilkan sebagai satu kalimat
 umum; tidak ada layar yang mengatakan "akses ditolak".
 
-## 2. Rute ada dan diizinkan keputusan §53; layar sudah ada, belum terpasang
+## 2. Rute ada dan diizinkan keputusan §53; layar terpasang (3 Des 2026)
 
 Diperbarui 2 Des 2026: layanan, layar, dan test sudah dibangun (cabang
 `feat/akun-kelola-2des`) dan keempat rute sudah masuk allow-list
-`test/guard_tulis_test.dart`. Layarnya belum dipasang ke navigasi sampai
-tangkapan layarnya disetujui pemilik.
+`test/guard_tulis_test.dart`. Sejak 3 Des 2026 (cabang `feature/akun-kelola-nav`) layarnya terpasang:
+Akun (ubah profil, hapus akun) dan Anggota perusahaan (undang, batalkan).
 
 - `PATCH /saya` (ubah nama, telepon, jabatan) dan `DELETE /saya` (hapus akun).
   Hapus akun saat ini lewat tautan `dokumen.hapus_akun_url` di Bantuan.

@@ -17,6 +17,8 @@ import 'package:sidik_pelanggan/core/tema/tema_sidik.dart';
 import 'package:sidik_pelanggan/models/akun.dart';
 import 'package:sidik_pelanggan/models/anggota.dart';
 import 'package:sidik_pelanggan/providers/sesi_provider.dart';
+import 'package:sidik_pelanggan/screens/akun/akun_screen.dart';
+import 'package:sidik_pelanggan/screens/akun/anggota_screen.dart';
 import 'package:sidik_pelanggan/screens/akun/edit_profil_screen.dart';
 import 'package:sidik_pelanggan/screens/akun/hapus_akun_screen.dart';
 import 'package:sidik_pelanggan/screens/akun/kartu_undangan_menunggu.dart';
@@ -31,7 +33,53 @@ import '../dukungan/fixture_fitur.dart';
 import '../dukungan/font_ikon.dart';
 import '../dukungan/layar_uji.dart';
 
+Map<String, dynamic> _anggotaJson(
+  int id,
+  String nama,
+  String email, {
+  String peran = 'staf',
+  bool saya = false,
+}) => {
+  'id': id,
+  'peran': peran,
+  'status': 'aktif',
+  'bergabung_pada': '2026-09-01T03:00:00+00:00',
+  'dinonaktifkan_pada': null,
+  'orang': {
+    'id': 100 + id,
+    'nama': nama,
+    'email': email,
+    'telepon': null,
+    'jabatan': 'Staf Mutu',
+  },
+  'saya': saya,
+};
+
 class _Layanan extends LayananUji {
+  @override
+  Future<DaftarAnggota> anggota() async => DaftarAnggota.dariJson({
+    'anggota': [
+      _anggotaJson(
+        1,
+        'Budi Hartono',
+        'budi@contoh.example',
+        peran: 'pic_utama',
+        saya: true,
+      ),
+      _anggotaJson(2, 'Sari Wulandari', 'sari@contoh.example'),
+    ],
+    'undangan_menunggu': [
+      {
+        'id': 41,
+        'email': 'rina@contoh.example',
+        'peran': 'staf',
+        'kedaluwarsa_pada': '2026-12-09T00:00:00+00:00',
+      },
+    ],
+    'maks_anggota': 10,
+    'saya': {'customer_id': 3, 'member_id': 1, 'peran': 'pic_utama'},
+  });
+
   @override
   Future<HasilHapusAkun> hapusAkun({
     required String sandi,
@@ -139,6 +187,21 @@ void main() {
       File('$folder/$nama.png').writeAsBytesSync(data!.buffer.asUint8List());
     });
   }
+
+  testWidgets('0a jalan masuk di Akun', skip: lewati != null, (tester) async {
+    await potret(
+      tester,
+      '0a_akun_jalan_masuk',
+      const AkunScreen(),
+      tinggi: 1400,
+    );
+  });
+
+  testWidgets('0b jalan masuk di Anggota perusahaan', skip: lewati != null, (
+    tester,
+  ) async {
+    await potret(tester, '0b_anggota_jalan_masuk', const AnggotaScreen());
+  });
 
   testWidgets('1 ubah profil', skip: lewati != null, (tester) async {
     await potret(
