@@ -449,6 +449,49 @@ void main() {
       expect(await PenyimpanLacak().baca(), isEmpty);
     });
 
+    Future<void> bukaPdfPertama(WidgetTester tester) async {
+      await tester.enterText(isian('Kode unik'), 'K7M2P-Q9RT4');
+      await lacak(tester);
+      await tester.tap(find.text('Buka PDF').first);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('unduh 404: muat ulang sekali lalu unduh dengan tautan baru', (
+      tester,
+    ) async {
+      final l = _LayananUnduh([404]);
+      await pasang(tester, l);
+      await bukaPdfPertama(tester);
+      expect(l.lacak, 2);
+      expect(l.unduh, 2);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('unduh 404 kedua: pesan, tanpa muat ulang lagi', (
+      tester,
+    ) async {
+      final l = _LayananUnduh([404, 404, 404]);
+      await pasang(tester, l);
+      await bukaPdfPertama(tester);
+      expect(l.lacak, 2);
+      expect(l.unduh, 2);
+      expect(
+        find.textContaining('PDF sertifikat belum bisa diunduh'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('unduh 410: pesan dibatalkan, tanpa muat ulang', (
+      tester,
+    ) async {
+      final l = _LayananUnduh([410]);
+      await pasang(tester, l);
+      await bukaPdfPertama(tester);
+      expect(l.lacak, 1);
+      expect(l.unduh, 1);
+      expect(find.textContaining('sudah dibatalkan lab'), findsOneWidget);
+    });
+
     testWidgets('ketuk alat tersimpan memuat ulang', (tester) async {
       FlutterSecureStorage.setMockInitialValues({
         'lacak.alat_tersimpan': jsonEncode([
@@ -494,4 +537,31 @@ class _Layanan422 extends LayananLacakContoh {
     pesan: 'Data tidak valid.',
     isian: {'nomor_order': 'Nomor order tidak dikenali.'},
   );
+}
+
+/// Unduhan menjawab status dari [gagal] berurutan, lalu berhasil.
+class _LayananUnduh extends LayananLacakContoh {
+  _LayananUnduh(this.gagal) : super(jeda: Duration.zero);
+
+  final List<int> gagal;
+  int lacak = 0;
+  int unduh = 0;
+
+  @override
+  Future<HasilLacak> lacakKode(String kode) {
+    lacak++;
+    return super.lacakKode(kode);
+  }
+
+  @override
+  Future<String> unduhDanBukaPdf(SertifikatLacak s) async {
+    unduh++;
+    if (unduh <= gagal.length) {
+      throw GalatApi(
+        status: gagal[unduh - 1],
+        pesan: 'galat ${gagal[unduh - 1]}',
+      );
+    }
+    return 'sertifikat.pdf';
+  }
 }

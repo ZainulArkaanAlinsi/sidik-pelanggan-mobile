@@ -183,22 +183,51 @@ class _LacakAlatScreenState extends ConsumerState<LacakAlatScreen> {
     );
   }
 
+  /// Unduh dan buka PDF [s]. Tautan bertanda tangan berlaku 15 menit; server
+  /// menjawab 404 (atau 403) untuk tanda tangan salah/kedaluwarsa. Sekali per
+  /// ketukan: muat ulang hasil, ambil tautan baru untuk nomor yang sama, lalu
+  /// coba lagi. Gagal kedua kali = pesan, tanpa memuat ulang lagi. 410 =
+  /// sertifikat dibatalkan: pesan saja.
   Future<void> _bukaPdf(SertifikatLacak s) async {
     setState(() => _mengunduh.add(s.nomor));
     final messenger = ScaffoldMessenger.of(context);
     void kabar(String teks) =>
         messenger.showSnackBar(SnackBar(content: Text(teks)));
     try {
-      await ref.read(layananLacakProvider).unduhDanBukaPdf(s);
+      var sr = s;
+      for (var percobaan = 0; ; percobaan++) {
+        try {
+          await ref.read(layananLacakProvider).unduhDanBukaPdf(sr);
+          return;
+        } on GalatApi catch (e) {
+          final tautanBasi = e.status == 403 || e.status == 404;
+          if (!tautanBasi || percobaan > 0 || !mounted) rethrow;
+          await _muatUlangHasil();
+          if (!mounted) return;
+          final baru = _hasil?.sertifikat
+              .where((x) => x.nomor == s.nomor && x.bisaDiunduh)
+              .firstOrNull;
+          if (baru == null) {
+            kabar(
+              'Sertifikat ini tidak lagi bisa diunduh. Periksa hasil '
+              'terbaru di layar ini.',
+            );
+            return;
+          }
+          sr = baru;
+        }
+      }
     } on GalatApi catch (e) {
-      // Tautan bertanda tangan berlaku 15 menit. Kedaluwarsa (403/410):
-      // muat ulang hasilnya supaya tautan baru siap untuk ketukan berikutnya.
-      if (e.status == 403 || e.status == 410) {
+      if (e.status == 410) {
         kabar(
-          'Tautan unduhan sudah kedaluwarsa. Hasil dimuat ulang; '
-          'ketuk Buka PDF lagi.',
+          'Sertifikat ini sudah dibatalkan lab, jadi PDF-nya tidak '
+          'bisa dibuka.',
         );
-        if (mounted) unawaited(_muatUlangHasil());
+      } else if (e.status == 403 || e.status == 404) {
+        kabar(
+          'PDF sertifikat belum bisa diunduh. Coba lagi beberapa saat '
+          'lagi; kalau berulang, hubungi PT Sidik.',
+        );
       } else {
         kabar(e.pesan);
       }
