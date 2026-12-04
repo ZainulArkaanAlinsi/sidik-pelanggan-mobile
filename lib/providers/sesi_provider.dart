@@ -9,6 +9,7 @@ import '../core/penyimpan_pratinjau.dart';
 import '../core/penyimpan_sesi.dart';
 import '../models/akun.dart';
 import '../services/layanan_pelanggan.dart';
+import '../services/masuk_google.dart';
 import '../services/push_pelanggan.dart';
 import 'koneksi_provider.dart';
 
@@ -42,6 +43,11 @@ final layananProvider = Provider<LayananPelanggan>(
     ref.watch(apiProvider),
     penyimpan: ref.watch(penyimpanPratinjauProvider),
   ),
+);
+
+/// Pintu Google untuk layar Masuk. Test menggantinya dengan palsu.
+final penyediaGoogleProvider = Provider<PenyediaGoogle>(
+  (ref) => PenyediaGoogleFirebase(),
 );
 
 /// Versi & nomor build terpasang (`package_info_plus`).
@@ -231,6 +237,23 @@ class SesiController extends AsyncNotifier<Sesi?> {
 
   Future<void> masuk(String email, String sandi) async =>
       _mulai(await _layanan.masuk(email, sandi));
+
+  /// Masuk dengan Google: pemilih akun → Firebase ID token → server Sidik.
+  /// Sesudah server menjawab (berhasil ATAU ditolak), sesi Firebase/Google di
+  /// HP ini dibuang: satu-satunya sesi adalah token Sidik.
+  ///
+  /// Melempar [GalatMasukGoogle] (langkah Google, termasuk batal) atau
+  /// [GalatApi] (server, mis. 403 `akun_belum_terdaftar`).
+  Future<void> masukGoogle() async {
+    final google = ref.read(penyediaGoogleProvider);
+    try {
+      final idToken = await google.ambilIdToken();
+      final baru = await _layanan.masukGoogle(idToken);
+      await _mulai(baru);
+    } finally {
+      await google.keluar();
+    }
+  }
 
   /// `true` kalau email undangan ternyata sudah punya akun (dipakai akun lama,
   /// isian nama & sandi diabaikan server) — layar memberi tahu penggunanya.

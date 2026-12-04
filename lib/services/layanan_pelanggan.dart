@@ -125,6 +125,18 @@ class LayananPelanggan {
     return _sesi(b);
   }
 
+  /// Masuk dengan Google (keputusan pemilik 4 Des 2026). [idToken] = Firebase
+  /// ID token; server memverifikasinya dan mencocokkan emailnya ke akun yang
+  /// SUDAH ada (akun tetap lahir dari undangan). Jawabannya identik dengan
+  /// `/auth/masuk`. Email tanpa akun: 403 `akun_belum_terdaftar`.
+  Future<SesiBaru> masukGoogle(String idToken, {String? namaPerangkat}) async {
+    final b = await api.post('/masuk/google', {
+      'id_token': idToken,
+      'nama_perangkat': ?namaPerangkat,
+    });
+    return _sesi(b);
+  }
+
   Future<SesiBaru> terimaUndangan({
     required String email,
     required String kode,
