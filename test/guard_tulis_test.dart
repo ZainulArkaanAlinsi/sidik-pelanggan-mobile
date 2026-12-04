@@ -10,6 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// Write routes the app is allowed to call. `{x}` = path parameter.
 const _izinTulis = <String>{
   'POST /auth/masuk',
+  // Masuk dengan Google (keputusan pemilik 4 Des 2026): tukar Firebase ID
+  // token ke token Sidik. Akun tetap harus sudah ada (lahir dari undangan).
+  'POST /masuk/google',
   'POST /auth/terima-undangan',
   'POST /auth/lupa-sandi',
   'POST /auth/atur-ulang-sandi',

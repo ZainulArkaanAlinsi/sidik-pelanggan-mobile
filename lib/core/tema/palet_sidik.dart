@@ -123,6 +123,17 @@ abstract final class PaletSidik {
   /// Latar berkas logo (putih): ubin di belakang logo pada tema gelap.
   static const Color latarLogo = Color(0xFFFFFFFF);
 
+  // ── Tombol "Masuk dengan Google" ────────────────────────────────────────
+  // KHUSUS tombol Google: nilai dari pedoman merek Sign in with Google
+  // (developers.google.com/identity/branding-guidelines, "Light" dan "Dark").
+  // Bukan warna aksi app; jangan dipakai di tempat lain.
+  static const Color googleIsiTerang = Color(0xFFFFFFFF);
+  static const Color googleGarisTerang = Color(0xFF747775);
+  static const Color googleTeksTerang = Color(0xFF1F1F1F);
+  static const Color googleIsiGelap = Color(0xFF131314);
+  static const Color googleGarisGelap = Color(0xFF8E918F);
+  static const Color googleTeksGelap = Color(0xFFE3E3E3);
+
   // ── Bayangan ────────────────────────────────────────────────────────────
   static const Color bayangan = Color(0xFF000000);
 

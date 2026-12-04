@@ -5,11 +5,13 @@ import '../../core/api_pelanggan.dart';
 import '../../core/tema/spasi.dart';
 import '../../core/tema/warna_sidik.dart';
 import '../../providers/sesi_provider.dart';
+import '../../services/masuk_google.dart';
 import '../../widgets/kolom_isian.dart';
 import '../../widgets/lencana_kan.dart';
 import '../../widgets/panel_pemberitahuan.dart';
 import '../../widgets/panel_sidik.dart';
 import '../../widgets/status_tampil.dart';
+import 'tombol_google.dart';
 import '../../widgets/tombol_sidik.dart';
 import '../lacak/lacak_alat_screen.dart';
 import 'kerangka_auth.dart';
@@ -24,6 +26,11 @@ import 'terima_undangan_screen.dart';
 /// permanen di atas kolom ([KolomIsian]), pesan galat tepat di bawah isian,
 /// SATU tombol utama "Masuk", lalu "Lupa sandi?" (tombol teks). Logika dan
 /// validasi tidak berubah.
+///
+/// "Masuk dengan Google" (keputusan pemilik 4 Des 2026) di bawah "Lupa
+/// sandi?", dipisah "atau". Hanya tampil bila Firebase hidup di build ini
+/// ([PenyediaGoogle.tersedia]); tanpa `google-services.json` layar sama
+/// seperti sebelumnya. Akun tetap harus sudah ada di server (dari undangan).
 class MasukScreen extends ConsumerStatefulWidget {
   const MasukScreen({super.key});
 
@@ -35,6 +42,7 @@ class _MasukScreenState extends ConsumerState<MasukScreen> {
   final _email = TextEditingController();
   final _sandi = TextEditingController();
   bool _sibuk = false;
+  bool _sibukGoogle = false;
   bool _lihatSandi = false;
   String? _galat;
 
@@ -43,6 +51,37 @@ class _MasukScreenState extends ConsumerState<MasukScreen> {
     _email.dispose();
     _sandi.dispose();
     super.dispose();
+  }
+
+  /// Pesan untuk email Google yang belum punya akun (403
+  /// `akun_belum_terdaftar`). Kalimat app, bukan pesan server: akun pelanggan
+  /// hanya lahir dari undangan, jadi arahnya selalu sama.
+  static const pesanBelumTerdaftar =
+      'Email ini belum terdaftar. Minta undangan ke lab.';
+
+  Future<void> _masukGoogle() async {
+    setState(() {
+      _sibukGoogle = true;
+      _galat = null;
+    });
+    try {
+      await ref.read(sesiProvider.notifier).masukGoogle();
+    } on GalatMasukGoogle catch (e) {
+      // Batal = pengguna menutup pemilih akun: tidak ada yang perlu dikatakan.
+      if (mounted && e.jenis != JenisGalatGoogle.batal) {
+        setState(() => _galat = e.pesan);
+      }
+    } on GalatApi catch (e) {
+      if (mounted) {
+        setState(
+          () => _galat = e.kode == 'akun_belum_terdaftar'
+              ? pesanBelumTerdaftar
+              : e.pesan,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sibukGoogle = false);
+    }
   }
 
   Future<void> _masuk() async {
@@ -119,7 +158,7 @@ class _MasukScreenState extends ConsumerState<MasukScreen> {
           ragam: RagamTombol.utama,
           penuh: true,
           sibuk: _sibuk,
-          onPressed: _masuk,
+          onPressed: _sibukGoogle ? null : _masuk,
         ),
         const SizedBox(height: Spasi.sm),
         Align(
@@ -133,6 +172,15 @@ class _MasukScreenState extends ConsumerState<MasukScreen> {
             ),
           ),
         ),
+        if (ref.watch(penyediaGoogleProvider).tersedia) ...[
+          const SizedBox(height: Spasi.md),
+          const _PemisahAtau(),
+          const SizedBox(height: Spasi.md),
+          TombolGoogle(
+            sibuk: _sibukGoogle,
+            onPressed: _sibuk ? null : _masukGoogle,
+          ),
+        ],
       ],
       bawah: [
         PanelSidik(
@@ -176,6 +224,29 @@ class _MasukScreenState extends ConsumerState<MasukScreen> {
         ),
         const SizedBox(height: Spasi.xl),
         const Center(child: LencanaKan()),
+      ],
+    );
+  }
+}
+
+/// Garis tipis "atau" di antara masuk dengan sandi dan masuk dengan Google.
+class _PemisahAtau extends StatelessWidget {
+  const _PemisahAtau();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.skema;
+    return Row(
+      children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Spasi.md),
+          child: Text(
+            'atau',
+            style: context.teks.bodySmall?.copyWith(color: s.onSurfaceVariant),
+          ),
+        ),
+        const Expanded(child: Divider()),
       ],
     );
   }
