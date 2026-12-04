@@ -543,6 +543,8 @@ void main() {
         'Pakai kode undangan membuka layar undangan', (tester) async {
       await _pasang(tester, const MasukScreen());
       await _isi(tester, 'Email', 'budi@contoh.test');
+      // Tombol "Lacak alat dengan kode" (4 Des 2026) memanjangkan layar.
+      await tester.ensureVisible(find.text('Lupa sandi?'));
       await tester.tap(find.text('Lupa sandi?'));
       await tester.pumpAndSettle();
       expect(find.byType(LupaSandiScreen), findsOneWidget);

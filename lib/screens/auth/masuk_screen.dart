@@ -11,6 +11,7 @@ import '../../widgets/panel_pemberitahuan.dart';
 import '../../widgets/panel_sidik.dart';
 import '../../widgets/status_tampil.dart';
 import '../../widgets/tombol_sidik.dart';
+import '../lacak/lacak_alat_screen.dart';
 import 'kerangka_auth.dart';
 import 'lupa_sandi_screen.dart';
 import 'terima_undangan_screen.dart';
@@ -160,6 +161,18 @@ class _MasukScreenState extends ConsumerState<MasukScreen> {
               ],
             ),
           ],
+        ),
+        const SizedBox(height: Spasi.lg),
+        // Lacak satu alat tanpa akun (keputusan pemilik 4 Des 2026): kode
+        // unik dari admin, atau nomor seri + nomor order.
+        TombolSidik(
+          label: 'Lacak alat dengan kode',
+          ikon: Icons.qr_code_2_outlined,
+          ragam: RagamTombol.sekunder,
+          penuh: true,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const LacakAlatScreen()),
+          ),
         ),
         const SizedBox(height: Spasi.xl),
         const Center(child: LencanaKan()),

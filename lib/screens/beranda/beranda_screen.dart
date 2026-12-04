@@ -33,6 +33,7 @@ import '../akun/hubungi_screen.dart';
 import '../alat/alat_detail_screen.dart';
 import '../alat/daftar_alat_screen.dart';
 import '../gerbang.dart';
+import '../lacak/lacak_alat_screen.dart';
 import '../paket/paket_screen.dart';
 import '../rangka.dart';
 import 'beranda_kapsul.dart';
@@ -658,7 +659,22 @@ class _IsiState extends ConsumerState<_Isi> {
 
     final bantuan = _masuk(
       5,
-      _BarisBantuan(onTap: () => buka(const HubungiScreen())),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _BarisBantuan(onTap: () => buka(const HubungiScreen())),
+          const SizedBox(height: Spasi.antarUbin),
+          // Lacak satu alat dengan kode unik (keputusan pemilik 4 Des 2026),
+          // mis. alat perusahaan lain yang kodenya diberikan admin.
+          _BarisBantuan(
+            onTap: () => buka(const LacakAlatScreen()),
+            ikon: Icons.qr_code_2_outlined,
+            judul: 'Lacak alat dengan kode',
+            keterangan: 'Status dan sertifikat satu alat dari kode admin',
+            semantik: 'Lacak alat dengan kode unik dari admin',
+          ),
+        ],
+      ),
     );
 
     const jarak = SizedBox(height: Spasi.antarUbin);
@@ -915,9 +931,19 @@ class _CatatanGagal extends StatelessWidget {
 /// muda, judul, keterangan, dan penunjuk di kanan. Seluruh baris satu tombol;
 /// tumbuh bila teks membungkus. Tanpa warna status: bantuan bukan status.
 class _BarisBantuan extends StatelessWidget {
-  const _BarisBantuan({required this.onTap});
+  const _BarisBantuan({
+    required this.onTap,
+    this.ikon = Icons.headset_mic_outlined,
+    this.judul = 'Butuh bantuan? Hubungi lab',
+    this.keterangan = 'Tanya jadwal, sertifikat, atau paket',
+    this.semantik = 'Hubungi lab: tanya jadwal, sertifikat, atau paket',
+  });
 
   final VoidCallback onTap;
+  final IconData ikon;
+  final String judul;
+  final String keterangan;
+  final String semantik;
 
   @override
   Widget build(BuildContext context) {
@@ -927,7 +953,7 @@ class _BarisBantuan extends StatelessWidget {
       container: true,
       child: KontrolKetuk(
         onTap: onTap,
-        semantik: 'Hubungi lab: tanya jadwal, sertifikat, atau paket',
+        semantik: semantik,
         warna: s.surface,
         sudut: Bentuk.sudutPanel,
         sisi: BorderSide(color: s.outlineVariant, width: Elevasi.garis),
@@ -948,7 +974,7 @@ class _BarisBantuan extends StatelessWidget {
                           borderRadius: Bentuk.sudutIkon,
                         ),
                         child: Icon(
-                          Icons.headset_mic_outlined,
+                          ikon,
                           size: UkuranIkon.sedang,
                           color: s.primary,
                         ),
@@ -960,11 +986,8 @@ class _BarisBantuan extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Butuh bantuan? Hubungi lab', style: t.titleSmall),
-                        Text(
-                          'Tanya jadwal, sertifikat, atau paket',
-                          style: t.bodySmall,
-                        ),
+                        Text(judul, style: t.titleSmall),
+                        Text(keterangan, style: t.bodySmall),
                       ],
                     ),
                   ),
