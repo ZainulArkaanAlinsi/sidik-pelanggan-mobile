@@ -58,6 +58,7 @@ import 'package:sidik_pelanggan/screens/akun/preferensi_notifikasi_screen.dart';
 import 'package:sidik_pelanggan/screens/alat/alat_detail_screen.dart';
 import 'package:sidik_pelanggan/screens/auth/lupa_sandi_screen.dart';
 import 'package:sidik_pelanggan/screens/auth/masuk_screen.dart';
+import 'package:sidik_pelanggan/services/masuk_google.dart';
 import 'package:sidik_pelanggan/screens/auth/sambutan_screen.dart';
 import 'package:sidik_pelanggan/screens/auth/terima_undangan_screen.dart';
 import 'package:sidik_pelanggan/screens/gerbang.dart';
@@ -875,6 +876,9 @@ void main() {
                       ? _sesiSatu(l.perusahaan)
                       : _sesi(l.perusahaan),
                 ),
+                // Layar Masuk dipotret seperti di HP ber-Firebase: tombol
+                // "Masuk dengan Google" tampil (tanpa Firebase: tersembunyi).
+                penyediaGoogleProvider.overrideWithValue(_GoogleTampil()),
                 infoAplikasiProvider.overrideWith(
                   (ref) async => InfoAplikasi.dariJson({
                     'organisasi': {
@@ -1066,4 +1070,17 @@ void main() {
       expect(p.single, contains('hapus dari _utangLuapan'));
     });
   });
+}
+
+/// Penyedia Google yang "tersedia" untuk potret; tidak pernah diketuk.
+class _GoogleTampil implements PenyediaGoogle {
+  @override
+  bool get tersedia => true;
+
+  @override
+  Future<String> ambilIdToken() async =>
+      throw const GalatMasukGoogle(JenisGalatGoogle.batal);
+
+  @override
+  Future<void> keluar() async {}
 }

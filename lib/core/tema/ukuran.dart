@@ -132,6 +132,11 @@ abstract final class UkuranKontrol {
   /// Tombol sekunder: padding mendatar 20.
   static const double tombolSekunder = 20;
 
+  /// Tombol "Masuk dengan Google": logo G 20 dp dan jarak logo ke kata 10 dp,
+  /// sesuai pedoman merek Sign in with Google (Android).
+  static const double logoGoogle = 20;
+  static const double celahLogoGoogle = 10;
+
   /// Saringan: padding akhir 4 bila ada jumlah (awal [Spasi.lg]); jarak
   /// antar-saringan [Spasi.sm].
   static const double saringanAkhir = 4;

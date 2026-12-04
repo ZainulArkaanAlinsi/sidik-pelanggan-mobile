@@ -36,6 +36,12 @@ dependencies:
   # pubspec.lock (butuh core ^4.14). Yang dikirim CUMA jejak tumpukan + jenis
   # galat — tanpa nama, email, token, atau data alat (lib/core/pelapor_galat.dart).
   firebase_crashlytics: ^5.4.0
+  # Masuk dengan Google (4 Des 2026): google_sign_in 7 -> firebase_auth ->
+  # Firebase ID token -> server Sidik. firebase_auth 6.7.1 = versi yang
+  # resolve dengan firebase_core ^4.13 di atas (lock menaikkan core ke 4.15.2).
+  # Tidak ada Firestore; sesi tetap token Sidik (lib/services/masuk_google.dart).
+  firebase_auth: ^6.7.1
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:
@@ -51,6 +57,10 @@ flutter:
     # Logo resmi PT Sidik (disalin dari sidik-calibration-mobile, dipalet 128
     # warna: 46 KB dari 117 KB).
     - assets/images/logo_sidik.png
+    # Logo "G" resmi untuk tombol "Masuk dengan Google", diambil dari paket
+    # aset pedoman merek Google (signin-assets.zip, Android + Web, tanpa teks)
+    # dan dipisah dari latar tombolnya. Varian 2.0x/3.0x/4.0x dipilih otomatis.
+    - assets/images/logo_google_g.png
   fonts:
     - family: Inter
       fonts:
