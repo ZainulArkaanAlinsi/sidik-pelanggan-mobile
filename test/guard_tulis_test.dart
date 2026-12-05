@@ -36,10 +36,6 @@ const _izinTulis = <String>{
   'DELETE /saya', // hapus akun sendiri: sandi + konfirmasi, server menegakkan
   'POST /anggota/undangan', // PIC utama saja; server yang menegakkan
   'DELETE /anggota/undangan/{x}', // batalkan undangan; PIC utama saja
-  // Keputusan pemilik 4 Des 2026: lacak SATU alat dengan kode unik atau nomor
-  // seri + nomor order, tanpa token. Hanya MEMBACA; POST supaya kode tidak
-  // masuk URL (log proxy). Klien tanpa sesi: `apiLacakProvider`.
-  'POST /lacak',
 };
 
 /// Only file allowed to talk HTTP to OUR API.

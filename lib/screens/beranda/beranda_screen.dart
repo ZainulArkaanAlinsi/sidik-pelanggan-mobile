@@ -664,14 +664,15 @@ class _IsiState extends ConsumerState<_Isi> {
         children: [
           _BarisBantuan(onTap: () => buka(const HubungiScreen())),
           const SizedBox(height: Spasi.antarUbin),
-          // Lacak satu alat dengan kode unik (keputusan pemilik 4 Des 2026),
-          // mis. alat perusahaan lain yang kodenya diberikan admin.
+          // Lacak alat perusahaan sendiri, hanya sesudah masuk (keputusan
+          // pemilik 5 Des 2026; lacak tanpa login dicabut).
           _BarisBantuan(
             onTap: () => buka(const LacakAlatScreen()),
-            ikon: Icons.qr_code_2_outlined,
-            judul: 'Lacak alat dengan kode',
-            keterangan: 'Status dan sertifikat satu alat dari kode admin',
-            semantik: 'Lacak alat dengan kode unik dari admin',
+            ikon: Icons.manage_search_outlined,
+            judul: 'Lacak alat',
+            keterangan: 'Cari nomor seri, nomor order, atau kode akses',
+            semantik:
+                'Lacak alat: cari nomor seri, nomor order, atau kode akses',
           ),
         ],
       ),

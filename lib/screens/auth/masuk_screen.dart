@@ -5,6 +5,7 @@ import '../../core/api_pelanggan.dart';
 import '../../core/tema/spasi.dart';
 import '../../core/tema/warna_sidik.dart';
 import '../../providers/sesi_provider.dart';
+import '../../services/layanan_pelanggan.dart' show AkunMenungguPersetujuan;
 import '../../services/masuk_google.dart';
 import '../../widgets/kolom_isian.dart';
 import '../../widgets/lencana_kan.dart';
@@ -13,9 +14,9 @@ import '../../widgets/panel_sidik.dart';
 import '../../widgets/status_tampil.dart';
 import 'tombol_google.dart';
 import '../../widgets/tombol_sidik.dart';
-import '../lacak/lacak_alat_screen.dart';
 import 'kerangka_auth.dart';
 import 'lupa_sandi_screen.dart';
+import 'menunggu_persetujuan_screen.dart';
 import 'terima_undangan_screen.dart';
 
 /// Layar masuk. Dua pintu saja: MASUK (sudah punya akun) dan PAKAI KODE
@@ -30,7 +31,13 @@ import 'terima_undangan_screen.dart';
 /// "Masuk dengan Google" (keputusan pemilik 4 Des 2026) di bawah "Lupa
 /// sandi?", dipisah "atau". Hanya tampil bila Firebase hidup di build ini
 /// ([PenyediaGoogle.tersedia]); tanpa `google-services.json` layar sama
-/// seperti sebelumnya. Akun tetap harus sudah ada di server (dari undangan).
+/// seperti sebelumnya. Email Google yang belum punya akun dibuatkan akun oleh
+/// server (keputusan pemilik 5 Des 2026) yang menunggu admin lab
+/// menghubungkannya ke perusahaan: layar ini lalu berganti ke
+/// [MenungguPersetujuanScreen] tanpa menyimpan token.
+///
+/// Tidak ada lagi tombol "Lacak alat" di sini: lacak tanpa login dicabut
+/// (5 Des 2026) dan pindah ke dalam aplikasi sesudah masuk.
 class MasukScreen extends ConsumerStatefulWidget {
   const MasukScreen({super.key});
 
@@ -45,6 +52,10 @@ class _MasukScreenState extends ConsumerState<MasukScreen> {
   bool _sibukGoogle = false;
   bool _lihatSandi = false;
   String? _galat;
+
+  /// `true` sesudah server menjawab 202 `menunggu_persetujuan`.
+  bool _menunggu = false;
+  String? _pesanMenunggu;
 
   @override
   void dispose() {
@@ -66,6 +77,13 @@ class _MasukScreenState extends ConsumerState<MasukScreen> {
     });
     try {
       await ref.read(sesiProvider.notifier).masukGoogle();
+    } on AkunMenungguPersetujuan catch (e) {
+      if (mounted) {
+        setState(() {
+          _menunggu = true;
+          _pesanMenunggu = e.pesanServer;
+        });
+      }
     } on GalatMasukGoogle catch (e) {
       // Batal = pengguna menutup pemilih akun: tidak ada yang perlu dikatakan.
       if (mounted && e.jenis != JenisGalatGoogle.batal) {
@@ -104,6 +122,20 @@ class _MasukScreenState extends ConsumerState<MasukScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_menunggu) {
+      return MenungguPersetujuanScreen(
+        sibuk: _sibukGoogle,
+        galat: _galat,
+        pesanServer: _pesanMenunggu,
+        onCobaLagi: _masukGoogle,
+        onKeluar: () => setState(() {
+          _menunggu = false;
+          _pesanMenunggu = null;
+          _galat = null;
+        }),
+      );
+    }
+
     final t = context.teks;
     final s = context.skema;
 
@@ -209,18 +241,6 @@ class _MasukScreenState extends ConsumerState<MasukScreen> {
               ],
             ),
           ],
-        ),
-        const SizedBox(height: Spasi.lg),
-        // Lacak satu alat tanpa akun (keputusan pemilik 4 Des 2026): kode
-        // unik dari admin, atau nomor seri + nomor order.
-        TombolSidik(
-          label: 'Lacak alat dengan kode',
-          ikon: Icons.qr_code_2_outlined,
-          ragam: RagamTombol.sekunder,
-          penuh: true,
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const LacakAlatScreen()),
-          ),
         ),
         const SizedBox(height: Spasi.xl),
         const Center(child: LencanaKan()),

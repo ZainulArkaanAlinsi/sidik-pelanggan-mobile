@@ -257,56 +257,9 @@ class ApiPelanggan {
     String jalur, {
     String terima = 'application/pdf',
     int maksByte = batasUnduhByte,
-  }) => _unduh(
-    http.Request('GET', _uri(jalur))
-      ..headers.addAll({..._header(IdUnik.uuid4()), 'Accept': terima}),
-    terima: terima,
-    maksByte: maksByte,
-  );
-
-  /// Unduh PDF dari tautan BERTANDA TANGAN dari server (mis. `url_unduh`
-  /// jawaban `POST /lacak`, berlaku 15 menit). Tanda tangan di tautan itu
-  /// sendiri yang memberi akses, jadi TIDAK ADA `Authorization` maupun
-  /// `X-Perusahaan-Id` yang ikut, walau objek ini sedang membawa sesi.
-  /// Pemeriksaan isi (`%PDF-`, batas ukuran) sama dengan [unduh].
-  ///
-  /// Hanya `https` (atau `http` di luar produksi untuk server laptop); tautan
-  /// lain ditolak sebelum ada permintaan.
-  Future<Uint8List> unduhTautan(
-    String tautan, {
-    int maksByte = batasUnduhByte,
-  }) {
-    final uri = Uri.tryParse(tautan);
-    final skemaBoleh =
-        uri != null &&
-        uri.host.isNotEmpty &&
-        (uri.scheme == 'https' ||
-            (uri.scheme == 'http' && !Konfigurasi.produksi));
-    if (!skemaBoleh) {
-      return Future.error(
-        _galatBerkas(400, 'tautan_tidak_sah', _pesanTautanTidakSah),
-      );
-    }
-    return _unduh(
-      http.Request('GET', uri)
-        ..headers.addAll({
-          'Accept': 'application/pdf',
-          'X-App-Versi': ?versiApp,
-          'X-Request-Id': IdUnik.uuid4(),
-        }),
-      terima: 'application/pdf',
-      maksByte: maksByte,
-    );
-  }
-
-  static const _pesanTautanTidakSah =
-      'Tautan unduhan sertifikat tidak sah. Muat ulang, lalu coba lagi.';
-
-  Future<Uint8List> _unduh(
-    http.Request permintaan, {
-    required String terima,
-    required int maksByte,
   }) async {
+    final permintaan = http.Request('GET', _uri(jalur))
+      ..headers.addAll({..._header(IdUnik.uuid4()), 'Accept': terima});
     final http.StreamedResponse r;
     try {
       r = await _klien.send(permintaan).timeout(const Duration(seconds: 60));

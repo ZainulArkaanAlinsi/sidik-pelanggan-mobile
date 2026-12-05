@@ -94,6 +94,16 @@ final daftarAlatProvider = AsyncNotifierProvider.autoDispose
       ),
     );
 
+/// Hasil "Lacak alat" (`GET /lacak?q=`) untuk satu kata. Diikat ke perusahaan
+/// aktif seperti daftar alat; server hanya mencari alat perusahaan itu.
+final lacakAlatProvider = AsyncNotifierProvider.autoDispose
+    .family<DaftarController<Alat>, DataBerhalaman<Alat>, String>(
+      (kata) => DaftarController(
+        (l, h) => l.lacakAlat(kata, halaman: h),
+        (a) => a.id,
+      ),
+    );
+
 final detailAlatProvider = FutureProvider.autoDispose.family<Alat, int>((
   ref,
   id,
