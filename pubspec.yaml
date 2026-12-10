@@ -52,6 +52,8 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
+  # Flavor Android: `sideload` (APK GitHub) default, `play` (AAB Play).
+  default-flavor: sideload
   uses-material-design: true
   assets:
     # Logo resmi PT Sidik (disalin dari sidik-calibration-mobile, dipalet 128

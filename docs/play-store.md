@@ -2,14 +2,24 @@
 
 Status kesiapan (dicek 10 Des 2026)
 - applicationId `com.ptsidik.pelanggan` (final). versionCode dari `pubspec.yaml` (`+8`), naik tiap rilis.
-- targetSdk/compileSdk dari Flutter 3.44.8 (compileSdk 36); cek ulang syarat targetSdk Play saat unggah.
-- Tanda tangan: `android/key.properties` = kunci RILIS APK saat ini. Untuk Play pakai Play App Signing:
-  buat KUNCI UNGGAH terpisah (jangan pakai kunci APK), daftarkan di Play Console.
-- Build: `flutter build appbundle --release --dart-define=BUILD_PLAY=true`.
+- targetSdk/compileSdk dari Flutter 3.44.8: compileSdk 36, targetSdk = `flutter.targetSdkVersion` (dicek di
+  manifest hasil build, lihat bawah). Syarat Play (dicek 10 Des 2026, developer.android.com/google/play/requirements/target-sdk):
+  sejak 31 Agu 2026 aplikasi baru dan pembaruan WAJIB target Android 16 (API 36) atau lebih.
+- Flavor Android (applicationId sama `com.ptsidik.pelanggan`): `sideload` (default via `default-flavor` di
+  pubspec; APK GitHub, izin REQUEST_INSTALL_PACKAGES ada) dan `play` (overlay `android/app/src/play/AndroidManifest.xml`
+  mencabut izin itu).
+- Build APK sideload (tidak berubah): `flutter build apk --release` / `tool/rilis.ps1`.
+- Build Play: `flutter build appbundle --release --flavor play --dart-define=BUILD_PLAY=true`
+  (hasil `build/app/outputs/bundle/playRelease/app-play-release.aab`).
   `BUILD_PLAY=true` mematikan pembaruan APK dalam aplikasi (Play melarangnya).
-- Izin: INTERNET, ACCESS_NETWORK_STATE (API), POST_NOTIFICATIONS (notifikasi),
-  REQUEST_INSTALL_PACKAGES (HANYA untuk pembaruan APK). TODO sebelum unggah Play: hapus izin terakhir
-  dari build Play (mis. flavor `play` dengan `tools:node="remove"`), kalau tidak Play meminta formulir deklarasi.
+- Izin build Play: INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS. Tanpa REQUEST_INSTALL_PACKAGES.
+- Tanda tangan: `android/key.properties` = kunci RILIS APK saat ini (jangan dipakai untuk Play). Untuk Play pakai
+  Play App Signing dengan KUNCI UNGGAH terpisah. Perintah (dijalankan pemilik, bukan agen):
+  `keytool -genkeypair -v -keystore upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+  Simpan `.jks` dan sandinya di luar repo (pengelola sandi/brankas pemilik, cadangan terpisah); isi `android/key.properties`
+  (storeFile/storePassword/keyAlias/keyPassword; berkas itu di-.gitignore). Daftarkan sertifikat kunci unggah di
+  Play Console saat mengaktifkan Play App Signing. Catatan: `build.gradle.kts` memakai satu `key.properties` untuk
+  rilis; saat membangun AAB Play, arahkan ke kunci unggah (bukan kunci APK).
 
 ## Listing (Indonesia)
 - Judul: SIDIK Pelanggan
@@ -28,8 +38,8 @@ Status kesiapan (dicek 10 Des 2026)
 - Konfirmasi ulang dengan pemilik sebelum diisi.
 
 ## Kebijakan privasi
-URL wajib (belum ada). Isi minimal: data yang dikumpulkan di atas, tujuan, penyedia pihak ketiga,
-retensi, cara hapus akun, kontak PT SIDIK. Bisa di-host di situs unduhan.
+URL wajib. Draf isi: `docs/kebijakan-privasi.md` (placeholder alamat/email/tanggal harus diisi pemilik, lalu
+di-host di URL publik dan dimasukkan ke Play Console).
 
 ## Screenshot
 Min. 2 (disarankan 4-8) ponsel: beranda, daftar alat, detail sertifikat, lacak paket. Ikon 512x512,

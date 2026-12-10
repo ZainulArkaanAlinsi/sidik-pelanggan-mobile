@@ -140,10 +140,10 @@ if (git status --porcelain) {
 # emulator; membuangnya memangkas ukuran APK (unduhan pembaruan lewat data
 # seluler) tanpa kehilangan satu HP pun. `android-arm` WAJIB tetap ada: HP
 # murah/lama banyak yang ROM-nya 32-bit walau prosesornya 64-bit.
-flutter build apk --release --target-platform android-arm,android-arm64
+flutter build apk --release --flavor sideload --target-platform android-arm,android-arm64
 if ($LASTEXITCODE -ne 0) { Gagal 'flutter build apk gagal.' }
 
-$keluaran = 'build/app/outputs/flutter-apk/app-release.apk'
+$keluaran = 'build/app/outputs/flutter-apk/app-sideload-release.apk'
 if (-not (Test-Path $keluaran)) { Gagal "$keluaran tidak ada." }
 
 $folder = 'build/rilis'
