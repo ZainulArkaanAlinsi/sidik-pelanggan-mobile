@@ -12,7 +12,10 @@ Status kesiapan (dicek 10 Des 2026)
 - Build Play: `flutter build appbundle --release --flavor play --dart-define=BUILD_PLAY=true`
   (hasil `build/app/outputs/bundle/playRelease/app-play-release.aab`).
   `BUILD_PLAY=true` mematikan pembaruan APK dalam aplikasi (Play melarangnya).
-- Izin build Play: INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS. Tanpa REQUEST_INSTALL_PACKAGES.
+- Izin build Play: INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS. Tanpa REQUEST_INSTALL_PACKAGES (diverifikasi di
+  merged manifest + AAB). PERHATIAN: manifest gabungan juga memuat READ_MEDIA_IMAGES/VIDEO/AUDIO (dari plugin, bukan
+  kode kita); Play membatasi izin media ini. TODO: cari plugin sumbernya dan cabut dengan `tools:node="remove"` di
+  overlay `play` bila tidak dipakai.
 - Tanda tangan: `android/key.properties` = kunci RILIS APK saat ini (jangan dipakai untuk Play). Untuk Play pakai
   Play App Signing dengan KUNCI UNGGAH terpisah. Perintah (dijalankan pemilik, bukan agen):
   `keytool -genkeypair -v -keystore upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
