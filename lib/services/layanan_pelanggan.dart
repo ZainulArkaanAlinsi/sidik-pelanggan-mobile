@@ -44,6 +44,22 @@ bool tampakAkunLama(String namaDiketik, Akun akun) {
   return akun.keanggotaan.length > 1 || rapi(akun.nama) != rapi(namaDiketik);
 }
 
+/// Akun Google sudah dibuat (atau sudah ada) di server tetapi belum
+/// dihubungkan admin lab ke perusahaan: `POST /masuk/google` menjawab `202
+/// {status: menunggu_persetujuan}` tanpa token. Tidak ada sesi yang disimpan.
+class AkunMenungguPersetujuan implements Exception {
+  const AkunMenungguPersetujuan([this.pesanServer]);
+
+  static const status = 'menunggu_persetujuan';
+
+  /// `pesan` dari server, bila ada. Layar memakai kalimatnya sendiri dan
+  /// hanya menampilkan ini sebagai keterangan tambahan.
+  final String? pesanServer;
+
+  @override
+  String toString() => 'AkunMenungguPersetujuan';
+}
+
 /// Tahap yang gagal setelah PDF berhasil diunduh.
 enum JenisGagalPdf { simpan, tidakAdaPembuka, buka }
 
@@ -125,15 +141,24 @@ class LayananPelanggan {
     return _sesi(b);
   }
 
-  /// Masuk dengan Google (keputusan pemilik 4 Des 2026). [idToken] = Firebase
-  /// ID token; server memverifikasinya dan mencocokkan emailnya ke akun yang
-  /// SUDAH ada (akun tetap lahir dari undangan). Jawabannya identik dengan
-  /// `/auth/masuk`. Email tanpa akun: 403 `akun_belum_terdaftar`.
+  /// Masuk dengan Google. [idToken] = Firebase ID token; server
+  /// memverifikasinya. Akun pelanggan aktif: jawaban identik dengan
+  /// `/auth/masuk`. Email yang belum punya akun dibuatkan akun baru yang
+  /// menunggu admin lab menghubungkannya ke perusahaan (keputusan pemilik
+  /// 5 Des 2026): server menjawab `202 {status: menunggu_persetujuan}` TANPA
+  /// token, dan di sini itu jadi [AkunMenungguPersetujuan]. Email akun lab
+  /// tetap ditolak server (403).
   Future<SesiBaru> masukGoogle(String idToken, {String? namaPerangkat}) async {
     final b = await api.post('/masuk/google', {
       'id_token': idToken,
       'nama_perangkat': ?namaPerangkat,
     });
+    if (b['status'] == AkunMenungguPersetujuan.status) {
+      final pesan = b['pesan'];
+      throw AkunMenungguPersetujuan(
+        pesan is String && pesan.trim().isNotEmpty ? pesan.trim() : null,
+      );
+    }
     return _sesi(b);
   }
 
@@ -278,6 +303,19 @@ class LayananPelanggan {
     ),
     Alat.dariJson,
   );
+
+  /// Lacak alat perusahaan SENDIRI (`GET /lacak?q=`, keputusan pemilik
+  /// 5 Des 2026: lacak hanya di balik login). [kata] dicocokkan server ke nomor
+  /// seri, nomor order, atau kode akses alat. Bentuk jawaban sama dengan
+  /// `GET /alat`; tanpa hasil = daftar kosong (200), bukan galat.
+  Future<Halaman<Alat>> lacakAlat(String kata, {int halaman = 1}) async =>
+      Halaman.dariJson(
+        await api.get(
+          '/lacak',
+          query: {'q': kata.trim(), if (halaman > 1) 'page': '$halaman'},
+        ),
+        Alat.dariJson,
+      );
 
   Future<Alat> alat(int id) async => Alat.dariJson(
     (await api.get('/alat/$id'))['data'] as Map<String, dynamic>,

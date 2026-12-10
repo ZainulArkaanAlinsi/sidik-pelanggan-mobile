@@ -16,6 +16,7 @@ import 'package:sidik_pelanggan/core/api_pelanggan.dart';
 import 'package:sidik_pelanggan/core/tema/tema_sidik.dart';
 import 'package:sidik_pelanggan/providers/sesi_provider.dart';
 import 'package:sidik_pelanggan/screens/auth/masuk_screen.dart';
+import 'package:sidik_pelanggan/screens/auth/menunggu_persetujuan_screen.dart';
 import 'package:sidik_pelanggan/services/masuk_google.dart';
 import 'package:sidik_pelanggan/screens/auth/tombol_google.dart';
 
@@ -182,6 +183,77 @@ void main() {
       expect(await uji.sesi.token(), isNull);
       expect(uji.wadah(tester).read(sesiProvider).value, isNull);
       expect(uji.google.dikeluarkan, 1);
+    });
+
+    testWidgets('202 menunggu_persetujuan: layar menunggu, tanpa token', (
+      tester,
+    ) async {
+      final uji = _Uji(
+        _GooglePalsu(),
+        (r) async => _json(202, {
+          'status': 'menunggu_persetujuan',
+          'pesan': 'Akun dibuat, menunggu persetujuan admin.',
+        }),
+      );
+      await uji.pasang(tester);
+      await uji.ketukGoogle(tester);
+
+      expect(find.byType(MenungguPersetujuanScreen), findsOneWidget);
+      expect(find.text(MenungguPersetujuanScreen.judul), findsOneWidget);
+      expect(find.text(MenungguPersetujuanScreen.isi), findsOneWidget);
+      expect(find.text('Coba lagi'), findsOneWidget);
+      expect(find.text('Keluar'), findsOneWidget);
+      expect(await uji.sesi.token(), isNull);
+      expect(uji.wadah(tester).read(sesiProvider).value, isNull);
+      expect(uji.google.dikeluarkan, 1);
+    });
+
+    testWidgets('menunggu → Coba lagi mengulang Google; disetujui = masuk', (
+      tester,
+    ) async {
+      var disetujui = false;
+      final uji = _Uji(
+        _GooglePalsu(),
+        (r) async => disetujui
+            ? _json(200, {
+                'data': {'token': 'token-sidik-2', 'user': _akun},
+              })
+            : _json(202, {'status': 'menunggu_persetujuan', 'pesan': 'x'}),
+      );
+      await uji.pasang(tester);
+      await uji.ketukGoogle(tester);
+
+      // Masih menunggu: Coba lagi = Google + server lagi, tetap tanpa token.
+      await tester.tap(find.text('Coba lagi'));
+      await tester.pumpAndSettle();
+      expect(uji.google.diminta, 2);
+      expect(_Uji.permintaan, hasLength(2));
+      expect(find.byType(MenungguPersetujuanScreen), findsOneWidget);
+      expect(await uji.sesi.token(), isNull);
+
+      // Admin menghubungkan akun ke perusahaan → Coba lagi memulai sesi.
+      disetujui = true;
+      await tester.tap(find.text('Coba lagi'));
+      await tester.pumpAndSettle();
+      expect(uji.google.diminta, 3);
+      expect(await uji.sesi.token(), 'token-sidik-2');
+      expect(uji.wadah(tester).read(sesiProvider).value?.perusahaanId, 3);
+    });
+
+    testWidgets('menunggu → Keluar kembali ke formulir masuk', (tester) async {
+      final uji = _Uji(
+        _GooglePalsu(),
+        (r) async => _json(202, {'status': 'menunggu_persetujuan'}),
+      );
+      await uji.pasang(tester);
+      await uji.ketukGoogle(tester);
+      expect(find.byType(MenungguPersetujuanScreen), findsOneWidget);
+
+      await tester.tap(find.text('Keluar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MenungguPersetujuanScreen), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
+      expect(await uji.sesi.token(), isNull);
     });
 
     testWidgets('dibatalkan pengguna: diam, tanpa panggilan server', (

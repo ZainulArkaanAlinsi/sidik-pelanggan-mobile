@@ -242,8 +242,9 @@ class SesiController extends AsyncNotifier<Sesi?> {
   /// Sesudah server menjawab (berhasil ATAU ditolak), sesi Firebase/Google di
   /// HP ini dibuang: satu-satunya sesi adalah token Sidik.
   ///
-  /// Melempar [GalatMasukGoogle] (langkah Google, termasuk batal) atau
-  /// [GalatApi] (server, mis. 403 `akun_belum_terdaftar`).
+  /// Melempar [GalatMasukGoogle] (langkah Google, termasuk batal),
+  /// [AkunMenungguPersetujuan] (202: akun ada tetapi belum dihubungkan ke
+  /// perusahaan; tidak ada sesi yang disimpan), atau [GalatApi] (server).
   Future<void> masukGoogle() async {
     final google = ref.read(penyediaGoogleProvider);
     try {
