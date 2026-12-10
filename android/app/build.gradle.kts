@@ -94,6 +94,16 @@ android {
         versionName = flutter.versionName
     }
 
+    // Dua flavor, applicationId SAMA. `sideload` = APK GitHub (default, izin
+    // REQUEST_INSTALL_PACKAGES ada). `play` = AAB Google Play: overlay manifest di
+    // `src/play/` mencabut izin itu. `pubspec.yaml` -> `default-flavor: sideload`
+    // menjaga `flutter build apk --release` tanpa `--flavor` tetap jalan.
+    flavorDimensions += "saluran"
+    productFlavors {
+        create("sideload") { dimension = "saluran" }
+        create("play") { dimension = "saluran" }
+    }
+
     signingConfigs {
         // Dibuat hanya kalau kuncinya ada: signing config kosong membuat
         // Gradle gagal walau jalur yang dipakai tidak pernah menyentuhnya.
