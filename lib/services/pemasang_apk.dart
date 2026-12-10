@@ -96,8 +96,13 @@ class PemasangApkMati implements PemasangApk {
   Future<bool> jaringanTakBerbayar() async => false;
 }
 
-/// Pembaruan lewat APK hanya berlaku di Android sungguhan.
+/// Build Google Play: `--dart-define=BUILD_PLAY=true`. Play melarang APK
+/// memperbarui dirinya sendiri; build itu mengandalkan pembaruan Play.
+const bool buildPlay = bool.fromEnvironment('BUILD_PLAY');
+
+/// Pembaruan lewat APK hanya berlaku di Android sungguhan, di luar build Play.
 bool get pembaruanApkDidukung =>
+    !buildPlay &&
     !kIsWeb &&
     Platform.isAndroid &&
     !Platform.environment.containsKey('FLUTTER_TEST');
