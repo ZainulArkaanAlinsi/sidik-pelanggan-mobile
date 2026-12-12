@@ -105,7 +105,7 @@ void main() {
     tester,
   ) async {
     final server = await _pasang(tester);
-    expect(find.text('Cari alat perusahaan Anda'), findsOneWidget);
+    expect(find.text('Temukan sertifikat perusahaan Anda'), findsOneWidget);
     expect(
       server.permintaan.where((r) => r.url.path.endsWith('/lacak')),
       isEmpty,

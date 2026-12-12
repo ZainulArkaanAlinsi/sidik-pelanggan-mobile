@@ -28,6 +28,7 @@ import 'package:sidik_pelanggan/providers/koneksi_provider.dart';
 import 'package:sidik_pelanggan/providers/sesi_provider.dart';
 import 'package:sidik_pelanggan/screens/paket/paket_detail_screen.dart';
 import 'package:sidik_pelanggan/screens/paket/paket_screen.dart';
+import 'package:sidik_pelanggan/widgets/ubin_ringkas.dart';
 import 'package:sidik_pelanggan/screens/sertifikat/sertifikat_detail_screen.dart';
 import 'package:sidik_pelanggan/services/layanan_pelanggan.dart';
 import 'package:sidik_pelanggan/widgets/kolom_isian.dart';
@@ -529,17 +530,10 @@ Future<HasilAlur> jalankanAlurPaket(WidgetTester tester) async {
   await tester.pumpAndSettle();
   expect(find.byType(BilahNavigasi), findsOneWidget);
 
-  // 2. Tab Akun → Pelacakan paket.
-  await tester.tap(
-    find.descendant(
-      of: find.byType(BilahNavigasi),
-      matching: find.byTooltip('Akun'),
-    ),
-  );
-  await tester.pumpAndSettle();
-  final menu = find.text('Pelacakan paket');
-  await _gulirKe(tester, menu);
-  await tester.tap(menu);
+  // 2. Beranda → ubin "Paket dikerjakan" (menu Akun kini "Temukan Sertifikat").
+  final ubinPaket = find.widgetWithText(UbinRingkas, 'Paket dikerjakan');
+  await _gulirKe(tester, ubinPaket);
+  await tester.tap(ubinPaket);
   await tester.pumpAndSettle();
   expect(find.byType(PaketScreen), findsOneWidget);
   expect(find.text('ORD/2026/11/0001'), findsOneWidget);

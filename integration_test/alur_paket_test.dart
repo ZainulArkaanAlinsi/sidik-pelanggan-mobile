@@ -1,5 +1,5 @@
 // Alur pelacakan paket (P-4) di PERANGKAT (emulator/HP): masuk lewat undangan →
-// Akun → Pelacakan paket → detail → Lihat sertifikat → riwayat Selesai. Server
+// Beranda → Paket dikerjakan → detail → Lihat sertifikat → riwayat Selesai. Server
 // dipalsukan; yang jalan asli adalah aplikasi, mesin Flutter di perangkat, dan
 // seluruh lapisan layanan.
 //

@@ -27,6 +27,7 @@ import 'package:sidik_pelanggan/screens/akun/kartu_undangan_menunggu.dart';
 import 'package:sidik_pelanggan/screens/akun/preferensi_notifikasi_screen.dart';
 import 'package:sidik_pelanggan/screens/akun/undang_anggota_screen.dart';
 import 'package:sidik_pelanggan/screens/paket/paket_detail_screen.dart';
+import 'package:sidik_pelanggan/screens/lacak/lacak_alat_screen.dart';
 import 'package:sidik_pelanggan/screens/paket/paket_screen.dart';
 import 'package:sidik_pelanggan/services/layanan_pelanggan.dart';
 import 'package:sidik_pelanggan/widgets/tombol_sidik.dart';
@@ -686,7 +687,7 @@ void main() {
       final palsu = _Palsu();
 
       for (final (judul, tipe) in <(String, Type)>[
-        ('Pelacakan paket', PaketScreen),
+        ('Temukan Sertifikat', LacakAlatScreen),
         ('Anggota perusahaan', AnggotaScreen),
         ('Pengaturan notifikasi', PreferensiNotifikasiScreen),
         ('Ganti sandi', GantiSandiScreen),
