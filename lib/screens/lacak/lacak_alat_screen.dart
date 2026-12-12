@@ -21,8 +21,8 @@ import '../alat/daftar_alat_bagian.dart';
 class LacakAlatScreen extends ConsumerStatefulWidget {
   const LacakAlatScreen({super.key});
 
-  static const String judul = 'Lacak alat';
-  static const String petunjuk = 'Nomor seri, nomor order, atau kode akses';
+  static const String judul = 'Temukan Sertifikat';
+  static const String petunjuk = 'Cari sertifikat (nomor seri / order / kode akses)';
 
   @override
   ConsumerState<LacakAlatScreen> createState() => _LacakAlatScreenState();
@@ -54,7 +54,7 @@ class _LacakAlatScreenState extends ConsumerState<LacakAlatScreen> {
     children: const [
       UbinKosongAlat(
         ikon: Icons.manage_search_outlined,
-        judul: 'Cari alat perusahaan Anda',
+        judul: 'Temukan sertifikat perusahaan Anda',
         keterangan:
             'Ketik nomor seri, nomor order, atau kode akses alat. Hanya alat '
             'milik perusahaan Anda yang dicari.',

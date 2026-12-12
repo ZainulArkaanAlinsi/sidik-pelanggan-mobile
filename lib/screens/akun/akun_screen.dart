@@ -13,7 +13,7 @@ import '../../widgets/halaman_sidik.dart';
 import '../../widgets/kartu_sidik.dart';
 import '../../widgets/tombol_sidik.dart';
 import '../gerbang.dart';
-import '../paket/paket_screen.dart';
+import '../lacak/lacak_alat_screen.dart';
 import 'anggota_screen.dart';
 import 'bantuan_screen.dart';
 import 'edit_profil_screen.dart';
@@ -167,9 +167,9 @@ class AkunScreen extends ConsumerWidget {
           KelompokBaris(
             baris: [
               BarisMenu(
-                ikon: Icons.inventory_2_outlined,
-                judul: 'Pelacakan paket',
-                onTap: () => _buka(context, const PaketScreen()),
+                ikon: Icons.workspace_premium_outlined,
+                judul: 'Temukan Sertifikat',
+                onTap: () => _buka(context, const LacakAlatScreen()),
               ),
               BarisMenu(
                 ikon: Icons.groups_outlined,

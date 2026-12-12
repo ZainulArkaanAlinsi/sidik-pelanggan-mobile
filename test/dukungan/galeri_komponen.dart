@@ -679,9 +679,9 @@ Widget galeriBento() {
       jarak,
       _Pasangan(
         UbinMenu(
-          judul: 'Pelacakan paket',
+          judul: 'Temukan Sertifikat',
           nada: NadaStatus.lulus,
-          visual: const _VisualUji(Icons.local_shipping_outlined),
+          visual: const _VisualUji(Icons.workspace_premium_outlined),
           onTap: () {},
         ),
         UbinMenu(
