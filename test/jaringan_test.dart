@@ -277,6 +277,28 @@ void main() {
     });
   });
 
+  test('message/kode berupa objek (proxy) tidak melempar TypeError', () async {
+    final api = ApiPelanggan(
+      token: 't',
+      perusahaanId: 3,
+      klien: MockClient(
+        (_) async => json({
+          'message': {'x': 1},
+          'kode': ['a'],
+        }, 500),
+      ),
+    );
+    await expectLater(
+      api.get('/alat'),
+      throwsA(
+        isA<GalatApi>()
+            .having((e) => e.status, 'status', 500)
+            .having((e) => e.kode, 'kode', isNull)
+            .having((e) => e.pesan, 'pesan', isNotEmpty),
+      ),
+    );
+  });
+
   test('404 memakai kalimat 04-UI-UX §6, bukan pesan Laravel', () async {
     final api = ApiPelanggan(
       klien: MockClient(

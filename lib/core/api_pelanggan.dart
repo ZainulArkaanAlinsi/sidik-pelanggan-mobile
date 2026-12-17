@@ -466,14 +466,15 @@ class ApiPelanggan {
 
     return GalatApi(
       status: r.statusCode,
-      kode: isi['kode'] as String?,
+      kode: isi['kode'] is String ? isi['kode'] as String : null,
       // 404 selalu memakai kalimat yang sama (04-UI-UX §6): pesan bawaan
       // Laravel menyebut nama model ("No query results for model …"), dan
       // "tidak ditemukan" saja membuat pelanggan mengira datanya hilang
       // padahal bisa jadi milik perusahaan lain (BR-02).
       pesan: r.statusCode == 404
           ? (pesan404Server ? _pesan404Unduh(isi['message']) : pesan404)
-          : (isi['message'] as String?) ?? _pesanUmum(r.statusCode),
+          : (isi['message'] is String ? isi['message'] as String : null) ??
+                _pesanUmum(r.statusCode),
       isian: isian,
       data: isi['data'] is Map<String, dynamic>
           ? isi['data'] as Map<String, dynamic>
